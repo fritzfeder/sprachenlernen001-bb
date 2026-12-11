@@ -1,0 +1,3822 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolyGlot Studio Pro — Multi-Sprachen Lern-App</title>
+  <meta name="description" content="Eigenständige Zero-Dependency Sprachlern-App für 8 Sprachen mit KI-Lektionen, hybrider Audio-Engine, Polnisch-Kasus-Labor, Karteikarten, Offline-Zahlen-Trainer und Lektions-Archiv." />
+  <meta property="og:title" content="PolyGlot Studio Pro" />
+  <meta property="og:description" content="Eigenständige Zero-Dependency Sprachlern-App für 8 Sprachen mit KI-Lektionen, hybrider Audio-Engine, Polnisch-Kasus-Labor, Karteikarten, Offline-Zahlen-Trainer und Lektions-Archiv." />
+  <meta property="og:type" content="website" />
+
+  <!-- === ABSCHNITT 1: DESIGN-SYSTEM & CSS-VARIABLEN === -->
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --border-hairline: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --success: #047857;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --case-1: #1d4ed8;
+      --case-2: #047857;
+      --case-3: #7c3aed;
+      --case-4: #b45309;
+      --case-5: #be123c;
+      --case-6: #0f766e;
+      --case-7: #4338ca;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-subtle: #0b1220;
+      --bg-hover: #334155;
+      --border-hairline: #334155;
+      --border-strong: #475569;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(59, 130, 246, 0.35);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(16, 185, 129, 0.35);
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(245, 158, 11, 0.35);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* Top Bar Contract: 3 zones, 1 row */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      overflow-x: auto;
+    }
+
+    .nav-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 0.25rem 0;
+      border-bottom: 2px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Container & Layout */
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .workspace-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace-split,
+      .grid-3,
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    /* Typography & Section Headings */
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      line-height: 1.2;
+    }
+
+    .section-title {
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+
+    .muted-meta {
+      color: var(--text-muted);
+      font-size: 0.8125rem;
+    }
+
+    /* Form Controls & Buttons */
+    label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus,
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      padding: 0.5rem 1rem;
+      min-height: 40px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.8125rem;
+    }
+
+    /* Interactive Chips & Segmented Tabs */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip-btn {
+      min-height: 34px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.8125rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+    }
+
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 0.35rem;
+      padding: 0.25rem;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      min-height: 34px;
+      padding: 0.35rem 0.85rem;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Collapsible <details> */
+    details.module {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    details.module > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      user-select: none;
+      border-bottom: 1px solid transparent;
+      transition: background-color 150ms ease;
+    }
+
+    details.module > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.module > summary:hover {
+      background: var(--bg-subtle);
+    }
+
+    details.module[open] > summary {
+      border-bottom-color: var(--border-hairline);
+    }
+
+    .summary-chevron {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: transform 180ms ease;
+    }
+
+    details.module[open] .summary-chevron {
+      transform: rotate(180deg);
+    }
+
+    .module-body {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Lesson Sentences */
+    .sentence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .sentence-item {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .sentence-item:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .sentence-item.speaking {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .sentence-target {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .sentence-de {
+      margin-top: 0.35rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .speaker-tag {
+      font-weight: 600;
+      color: var(--accent);
+      margin-right: 0.4rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 0.6rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.8125rem;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .clickable-row {
+      cursor: pointer;
+    }
+
+    .clickable-row:hover td {
+      background: var(--accent-soft);
+    }
+
+    /* Traffic Light Status Cards */
+    .status-card {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .status-ok {
+      color: var(--success);
+    }
+
+    .status-warn {
+      color: var(--warning);
+    }
+
+    .status-err {
+      color: var(--danger);
+    }
+
+    /* Flashcards */
+    .flashcard-stage {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--bg-canvas);
+      min-height: 190px;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+
+    .flashcard-stage:hover {
+      border-color: var(--accent);
+    }
+
+    .flashcard-word {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    /* Polish Cases Legend */
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .case-box {
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+    }
+
+    .case-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 0.4rem;
+    }
+
+    /* Toast Notice */
+    .toast-region {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 360px;
+    }
+
+    .toast {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      font-size: 0.8125rem;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+
+    .callout {
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      font-size: 0.875rem;
+    }
+
+    .callout-warn {
+      background: var(--warning-soft);
+      border-color: var(--warning-border);
+    }
+
+    .callout-ok {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+    }
+
+    .callout-err {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .cloze-input {
+      width: 130px !important;
+      display: inline-block !important;
+      padding: 0.2rem 0.45rem !important;
+      margin: 0 0.2rem;
+      font-size: 0.95rem !important;
+    }
+
+    .cloze-input.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .cloze-input.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .flex-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-hairline);
+      border: none;
+      margin: 0.25rem 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- === ABSCHNITT 2: TOP NAVIGATION BAR === -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand-title">PolyGlot Studio Pro</a>
+      <nav class="nav-links" aria-label="Bereiche">
+        <a href="#lessonBox" class="nav-link">Lektion</a>
+        <a href="#sec-polish" class="nav-link" data-open="sec-polish">Polnisch-Labor</a>
+        <a href="#sec-vocab" class="nav-link" data-open="sec-vocab">Merkliste</a>
+        <a href="#sec-numbers" class="nav-link" data-open="sec-numbers">Zahlen-Trainer</a>
+        <a href="#sec-archive" class="nav-link" data-open="sec-archive">Archiv</a>
+      </nav>
+      <button type="button" id="topGenerateBtn" class="btn-primary">Lektion generieren</button>
+    </div>
+  </header>
+
+  <main id="top" class="app-container">
+
+    <!-- === ABSCHNITT 3: STUDIO-KONFIGURATION & SZENARIO-WAHL === -->
+    <section class="card" aria-label="Lektions-Konfiguration">
+      <div class="flex-between" style="margin-bottom: 1rem;">
+        <div>
+          <h1 class="hero-title">Interaktives Sprachstudio</h1>
+          <p class="muted-meta" style="margin: 0.25rem 0 0;">
+            8 Sprachen · Hybride Sprachausgabe · Offline-Werkzeuge · Lokale Datenspeicherung
+          </p>
+        </div>
+        <div class="flex-row">
+          <button type="button" id="themeToggleBtn" class="btn-sm">Dunkelmodus</button>
+          <button type="button" id="loadDemoBtn" class="btn-sm">Beispiel-Lektion (0 Tokens)</button>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 1rem;">
+        <div>
+          <label for="langSelect">Zielsprache</label>
+          <select id="langSelect"></select>
+        </div>
+        <div>
+          <label for="levelSelect">Sprachniveau</label>
+          <select id="levelSelect">
+            <option value="A1">A1 — Einstieg</option>
+            <option value="A2">A2 — Grundlagen</option>
+            <option value="B1" selected>B1 — Mittelstufe</option>
+            <option value="B2">B2 — Selbstständig</option>
+            <option value="C1">C1 — Oberstufe</option>
+          </select>
+        </div>
+        <div>
+          <label for="modeSelect">Textformat</label>
+          <select id="modeSelect">
+            <option value="Lesetext">Lesetext</option>
+            <option value="Dialog">Alltagsdialog</option>
+          </select>
+        </div>
+        <div>
+          <label for="lengthSelect">Satzanzahl</label>
+          <select id="lengthSelect">
+            <option value="3-4">3–4 Sätze (Kurz)</option>
+            <option value="5-8" selected>5–8 Sätze (Standard)</option>
+            <option value="10-15">10–15 Sätze (Intensiv)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 1rem;">
+        <label for="topicInput">Eigenes Thema oder Szenario wählen</label>
+        <div class="flex-row">
+          <input type="text" id="topicInput" style="flex: 1; min-width: 220px;" placeholder="z. B. Kaffee und Gebäck in Krakau bestellen..." value="Im Café bestellen und bezahlen" />
+          <button type="button" id="generateLessonBtn" class="btn-primary">Mit Gemini generieren</button>
+        </div>
+      </div>
+
+      <div class="chip-group" id="scenarioChips" aria-label="Alltags-Szenarien"></div>
+      <div id="generateStatusBox" class="callout hidden" style="margin-top: 1rem;"></div>
+    </section>
+
+    <!-- === ABSCHNITT 4: EINSTELLUNGEN, KEYS, VERBINDUNGS-AMPEL & KOSTENRECHNER === -->
+    <details class="module" id="sec-settings">
+      <summary>
+        <div>
+          <span class="section-title">Einstellungen, API-Keys, Audio-Provider &amp; Verbindungs-Ampel</span>
+          <div class="muted-meta" id="settingsSummaryMeta">Browser-Stimme aktiv · Keys werden lokal im Browser gespeichert</div>
+        </div>
+        <span class="summary-chevron" aria-hidden="true">▼</span>
+      </summary>
+      <div class="module-body">
+        <div class="grid-3">
+          <div>
+            <label for="geminiKeyInput">Google Gemini API-Key (lokal)</label>
+            <div class="flex-row">
+              <input type="password" id="geminiKeyInput" placeholder="AIza..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" style="flex: 1;" />
+              <button type="button" class="btn-sm toggle-vis" data-target="geminiKeyInput">Zeigen</button>
+            </div>
+          </div>
+          <div>
+            <label for="gcTtsKeyInput">Google Cloud TTS Key (optional)</label>
+            <div class="flex-row">
+              <input type="password" id="gcTtsKeyInput" placeholder="AIza..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" style="flex: 1;" />
+              <button type="button" class="btn-sm toggle-vis" data-target="gcTtsKeyInput">Zeigen</button>
+            </div>
+          </div>
+          <div>
+            <label for="azureTtsKeyInput">Microsoft Azure TTS Key &amp; Region (optional)</label>
+            <div class="flex-row">
+              <input type="password" id="azureTtsKeyInput" placeholder="Azure Key" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" style="flex: 1;" />
+              <input type="text" id="azureRegionInput" list="azureRegionsList" value="germanywestcentral" placeholder="germanywestcentral" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width: 170px;" />
+              <datalist id="azureRegionsList">
+                <option value="germanywestcentral">germanywestcentral</option>
+                <option value="westeurope">westeurope</option>
+                <option value="switzerlandnorth">switzerlandnorth</option>
+                <option value="northeurope">northeurope</option>
+                <option value="francecentral">francecentral</option>
+                <option value="eastus">eastus</option>
+              </datalist>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label for="geminiModelSelect">Gemini-Modell &amp; Auto-Fallback</label>
+            <div class="flex-row">
+              <select id="geminiModelSelect" style="flex: 1;">
+                <option value="auto">Auto-Sparmodus (Fallback bei 429)</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+              </select>
+              <button type="button" id="fetchModelsBtn" class="btn-sm">Modelle laden</button>
+            </div>
+          </div>
+          <div>
+            <label for="audioProviderSelect">Audio-Provider</label>
+            <select id="audioProviderSelect">
+              <option value="browser">Browser-Stimme (Standard · 0 Tokens)</option>
+              <option value="google">Google Cloud Text-to-Speech (HD)</option>
+              <option value="azure">Microsoft Azure Neural TTS (inkl. Swahili)</option>
+            </select>
+          </div>
+          <div>
+            <label for="browserVoiceSelect">Systemstimme (gefiltert nach Sprache)</label>
+            <select id="browserVoiceSelect"></select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="rateRange">Sprechtempo: <span class="tabular" id="rateValue">1.0x</span></label>
+            <input type="range" id="rateRange" min="0.5" max="1.3" step="0.05" value="1.0" style="width: 100%;" />
+          </div>
+          <div>
+            <label for="pitchRange">Tonhöhe: <span class="tabular" id="pitchValue">1.0</span></label>
+            <input type="range" id="pitchRange" min="0.7" max="1.3" step="0.05" value="1.0" style="width: 100%;" />
+          </div>
+        </div>
+
+        <div class="flex-between">
+          <div class="flex-row">
+            <button type="button" id="saveSettingsBtn" class="btn-primary btn-sm">Einstellungen speichern</button>
+            <button type="button" id="testConnectionsBtn" class="btn-sm">Verbindungen testen</button>
+            <button type="button" id="clearKeysBtn" class="btn-danger btn-sm">Alle Keys löschen</button>
+          </div>
+          <span class="muted-meta" id="audioCacheInfo">Audio-Zwischenspeicher: 0 Einträge</span>
+        </div>
+
+        <!-- Verbindungs-Ampel -->
+        <div class="grid-3" id="connectionTrafficLight">
+          <div class="status-card" id="ampelGemini">
+            <div class="status-line status-warn">🟡 Gemini API · Nicht geprüft</div>
+            <div class="muted-meta">Key hinterlegen und testen</div>
+          </div>
+          <div class="status-card" id="ampelGoogle">
+            <div class="status-line status-warn">🟡 Google Cloud TTS · Offline / Kein Key</div>
+            <div class="muted-meta">Optional für HD-Stimmen</div>
+          </div>
+          <div class="status-card" id="ampelAzure">
+            <div class="status-line status-warn">🟡 Microsoft Azure TTS · Offline / Kein Key</div>
+            <div class="muted-meta">Optional inkl. Swahili Neural</div>
+          </div>
+        </div>
+
+        <!-- Live-Kostenrechner -->
+        <div class="callout">
+          <div class="flex-between" style="margin-bottom: 0.5rem;">
+            <strong>Live-Kostenrechner (Gemini Token-Verbrauch)</strong>
+            <button type="button" id="resetCostBtn" class="btn-sm">Zähler zurücksetzen</button>
+          </div>
+          <div class="grid-4 tabular" style="font-size: 0.8125rem;">
+            <div>Modell: <strong id="costModel">—</strong></div>
+            <div>Prompt / Output: <strong id="costTokens">0 / 0</strong></div>
+            <div>Letzter Abruf: <strong id="costLast">$0.00000</strong></div>
+            <div>Sitzung gesamt: <strong id="costTotal">$0.00000</strong></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- === ABSCHNITT 5: HAUPTBEREICH LEKTION, GRAMMATIK & KONJUGATOR === -->
+    <section id="lessonBox" class="workspace-split" aria-label="Lektions-Arbeitsbereich">
+      <!-- Linke Hauptspalte: Lesetext & Lückentext -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="flex-between">
+          <div>
+            <div class="muted-meta" id="lessonMetaText">Polnisch · Niveau B1 · Lesetext</div>
+            <h2 class="section-title" id="lessonTitle" style="font-size: 1.25rem; margin-top: 0.15rem;">
+              Kawa w centrum Krakowa
+            </h2>
+          </div>
+          <div class="flex-row">
+            <button type="button" id="saveArchiveManualBtn" class="btn-sm">Jetzt speichern</button>
+          </div>
+        </div>
+
+        <div class="flex-between" style="padding: 0.65rem 0.85rem; background: var(--bg-subtle); border-radius: var(--radius-md);">
+          <div class="flex-row">
+            <button type="button" id="playAllBtn" class="btn-primary btn-sm">Alles vorlesen</button>
+            <button type="button" id="pauseAudioBtn" class="btn-sm">Pause</button>
+            <button type="button" id="stopAudioBtn" class="btn-sm">Stopp</button>
+          </div>
+          <div class="flex-row">
+            <button type="button" id="toggleTranslationBtn" class="btn-sm">Übersetzung ausblenden</button>
+            <button type="button" id="toggleClozeBtn" class="btn-sm">Lückentext (0 Tokens)</button>
+          </div>
+        </div>
+
+        <p class="muted-meta" style="margin: 0;">
+          Klicke auf einen beliebigen Satz zum sofortigen Vorlesen.
+        </p>
+
+        <!-- Satz-für-Satz-Lesetext -->
+        <div id="sentencesContainer" class="sentence-list"></div>
+
+        <!-- Lokaler Lückentext-Generator (0 Tokens) -->
+        <div id="clozeContainer" class="callout hidden">
+          <div class="flex-between" style="margin-bottom: 0.75rem;">
+            <strong>Lokaler Lückentext-Trainer (0 Tokens)</strong>
+            <div class="flex-row">
+              <button type="button" id="clozeCheckBtn" class="btn-primary btn-sm">Prüfen</button>
+              <button type="button" id="clozeRevealBtn" class="btn-sm">Lösung zeigen</button>
+              <button type="button" id="clozeRegenBtn" class="btn-sm">Neue Lücken</button>
+            </div>
+          </div>
+          <div id="clozeWordBank" class="muted-meta" style="margin-bottom: 0.75rem;"></div>
+          <div id="clozeSentences" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+          <div id="clozeScore" class="muted-meta" style="margin-top: 0.75rem;"></div>
+        </div>
+
+        <!-- Vokabeln aus der Lektion -->
+        <div id="lessonVocabBox">
+          <div class="flex-between" style="margin-bottom: 0.5rem;">
+            <strong style="font-size: 0.9rem;">Schlüsselvokabeln dieser Lektion</strong>
+            <span class="muted-meta">Klick übernimmt in Merkliste</span>
+          </div>
+          <div id="lessonVocabList" class="chip-group"></div>
+        </div>
+      </div>
+
+      <!-- Rechte Spalte: Grammatik-Coach & Verb-Konjugator -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-side-tab="grammar">Grammatik-Coach</button>
+          <button type="button" class="tab-btn" data-side-tab="conjugator">Verb-Konjugator</button>
+        </div>
+
+        <!-- Grammatik-Coach Tab -->
+        <div id="tab-grammar" style="display: flex; flex-direction: column; gap: 1rem;">
+          <div>
+            <h3 class="section-title" id="grammarTopic">Präpositionen &amp; Kasus</h3>
+            <p id="grammarExplanation" style="margin: 0.4rem 0 0; color: var(--text-secondary); font-size: 0.9rem;"></p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Struktur</th>
+                  <th>Funktion</th>
+                  <th>Beispiel (klickbar)</th>
+                </tr>
+              </thead>
+              <tbody id="grammarTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-warn">
+            <strong style="display: block; margin-bottom: 0.35rem;">Stolperfallen</strong>
+            <ul id="grammarPitfalls" style="margin: 0; padding-left: 1.2rem; font-size: 0.85rem;"></ul>
+          </div>
+
+          <div>
+            <strong style="font-size: 0.875rem; display: block; margin-bottom: 0.45rem;">Hörbare Beispielsätze</strong>
+            <div id="grammarExamples" style="display: flex; flex-direction: column; gap: 0.4rem;"></div>
+          </div>
+
+          <div>
+            <strong style="font-size: 0.875rem; display: block; margin-bottom: 0.45rem;">2 Umformungs-Drills</strong>
+            <div id="grammarDrills" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+          </div>
+        </div>
+
+        <!-- Verb-Konjugator Tab -->
+        <div id="tab-conjugator" class="hidden" style="display: flex; flex-direction: column; gap: 1rem;">
+          <div>
+            <label for="customVerbInput">Eigenes Verb in Zielsprache oder Deutsch</label>
+            <div class="flex-row">
+              <input type="text" id="customVerbInput" placeholder="z. B. pisać / sprechen" style="flex: 1;" />
+              <button type="button" id="conjugateCustomBtn" class="btn-primary btn-sm">Konjugieren</button>
+            </div>
+          </div>
+
+          <div class="flex-between">
+            <div>
+              <strong id="conjInfinitive">zamawiać</strong>
+              <span class="muted-meta" id="conjTranslation"> — bestellen</span>
+            </div>
+            <button type="button" id="speakVerbInfBtn" class="btn-sm">Anhören</button>
+          </div>
+
+          <div class="tabs-bar" id="tenseTabs">
+            <button type="button" class="tab-btn active" data-tense="present">Gegenwart</button>
+            <button type="button" class="tab-btn" data-tense="past">Vergangenheit</button>
+            <button type="button" class="tab-btn" data-tense="future">Zukunft</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Person</th>
+                  <th>Form (klickbar)</th>
+                  <th>Deutsch</th>
+                </tr>
+              </thead>
+              <tbody id="conjTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === ABSCHNITT 6: POLNISCH-SPEZIALMODUL === -->
+    <details class="module" id="sec-polish" open>
+      <summary>
+        <div>
+          <span class="section-title">Polnisch-Spezialmodul: 7 Fälle, Kasus-Trainer &amp; Verbaspekt</span>
+          <div class="muted-meta">Farblegende · Kasus-Analyse im Text · Endungs-Trainer (0 Tokens) · Niedokonany vs. Dokonany</div>
+        </div>
+        <span class="summary-chevron" aria-hidden="true">▼</span>
+      </summary>
+      <div class="module-body">
+        <div>
+          <h3 style="font-size: 0.95rem; margin-bottom: 0.65rem;">Farblegende der 7 polnischen Fälle</h3>
+          <div class="case-grid" id="polishCaseLegend"></div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="grid-2">
+          <!-- Kasus-Analyse aus dem Text -->
+          <div>
+            <h3 style="font-size: 0.95rem; margin-bottom: 0.65rem;">Kasus-Analyse aus dem aktuellen Text</h3>
+            <div id="polishCaseAnalysis" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+          </div>
+
+          <!-- Kasus-Endungs-Trainer (0 Tokens) -->
+          <div class="callout">
+            <div class="flex-between" style="margin-bottom: 0.5rem;">
+              <strong>Kasus-Endungs-Trainer (0 Tokens)</strong>
+              <button type="button" id="nextCaseDrillBtn" class="btn-sm">Nächste Aufgabe</button>
+            </div>
+            <div id="caseDrillCaseLabel" class="muted-meta" style="margin-bottom: 0.35rem;"></div>
+            <div id="caseDrillPrompt" style="font-size: 1rem; font-weight: 600; margin-bottom: 0.6rem;"></div>
+            <div class="flex-row" style="margin-bottom: 0.5rem;">
+              <input type="text" id="caseDrillInput" placeholder="Korrekte Form eingeben..." style="flex: 1;" />
+              <button type="button" id="checkCaseDrillBtn" class="btn-primary btn-sm">Prüfen</button>
+              <button type="button" id="speakCaseDrillBtn" class="btn-sm">Vorlesen</button>
+            </div>
+            <div id="caseDrillFeedback" class="muted-meta"></div>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Verbaspekt-Vergleich -->
+        <div>
+          <div class="flex-between" style="margin-bottom: 0.65rem;">
+            <h3 style="font-size: 0.95rem;">Verbaspekt-Vergleich: Niedokonany (Unvollendet) vs. Dokonany (Vollendet)</h3>
+            <span class="muted-meta">Jede Zelle anklicken zum Vorlesen</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bedeutung</th>
+                  <th>Niedokonany (Verlauf / Gewohnheit)</th>
+                  <th>Dokonany (Abgeschlossen / Resultat)</th>
+                  <th>Beispiel (klickbar)</th>
+                </tr>
+              </thead>
+              <tbody id="polishAspectBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- === ABSCHNITT 7: MERKLISTE, KARTEIKARTEN & ANKI-SYNC === -->
+    <details class="module" id="sec-vocab">
+      <summary>
+        <div>
+          <span class="section-title">Vokabel-Merkliste, Karteikarten-Trainer &amp; Anki-Sync</span>
+          <div class="muted-meta" id="vocabSummaryMeta">0 gespeicherte Vokabeln · Tab-CSV Export &amp; Import</div>
+        </div>
+        <span class="summary-chevron" aria-hidden="true">▼</span>
+      </summary>
+      <div class="module-body">
+        <div class="grid-2">
+          <!-- Linke Seite: Karteikarten-Trainer -->
+          <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <div class="flex-between">
+              <strong style="font-size: 0.95rem;">Karteikarten-Trainer</strong>
+              <span class="muted-meta tabular" id="flashcardCounter">0 / 0</span>
+            </div>
+
+            <div class="flashcard-stage" id="flashcardStage" tabindex="0" role="button" aria-label="Karteikarte umdrehen">
+              <div class="muted-meta" id="flashcardLang">Keine Karte ausgewählt</div>
+              <div class="flashcard-word" id="flashcardMain">—</div>
+              <div class="muted-meta" id="flashcardHint">Klicken zum Umdrehen</div>
+            </div>
+
+            <div class="flex-between">
+              <div class="flex-row">
+                <button type="button" id="fcPrevBtn" class="btn-sm">Zurück</button>
+                <button type="button" id="fcFlipBtn" class="btn-sm">Umdrehen</button>
+                <button type="button" id="fcSpeakBtn" class="btn-primary btn-sm">Vorlesen</button>
+                <button type="button" id="fcNextBtn" class="btn-sm">Weiter</button>
+              </div>
+              <div class="flex-row">
+                <button type="button" id="fcKnowBtn" class="btn-sm">Gewusst</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rechte Seite: Neue Vokabel & Anki-Sync -->
+          <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <strong style="font-size: 0.95rem;">Vokabel hinzufügen &amp; Anki Tab-CSV</strong>
+            <div class="grid-2">
+              <div>
+                <label for="newVocabTarget">Fremdsprache</label>
+                <input type="text" id="newVocabTarget" placeholder="z. B. rachunek" />
+              </div>
+              <div>
+                <label for="newVocabDe">Deutsche Übersetzung</label>
+                <input type="text" id="newVocabDe" placeholder="z. B. die Rechnung" />
+              </div>
+            </div>
+            <div class="flex-row">
+              <input type="text" id="newVocabNote" placeholder="Optionale Notiz (z. B. Mianownik / Beispiel)" style="flex: 1;" />
+              <button type="button" id="addVocabBtn" class="btn-primary btn-sm">Speichern</button>
+            </div>
+
+            <div class="flex-row">
+              <button type="button" id="ankiExportBtn" class="btn-sm">Anki Tab-CSV exportieren</button>
+              <label for="ankiFileInput" class="btn-sm" style="margin: 0; border: 1px solid var(--border-strong); padding: 0.35rem 0.75rem; border-radius: var(--radius-md); cursor: pointer;">
+                Anki Datei importieren
+              </label>
+              <input type="file" id="ankiFileInput" accept=".txt,.csv,.tsv" class="hidden" />
+            </div>
+
+            <textarea id="ankiPasteInput" rows="2" placeholder="Oder Anki-Zeilen hier einfügen (#separator:tab) und importieren..."></textarea>
+            <div class="flex-row">
+              <button type="button" id="ankiImportTextBtn" class="btn-sm">Text importieren</button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="flex-between">
+          <div class="flex-row">
+            <select id="vocabFilterLang" style="width: auto;">
+              <option value="ALL">Alle Sprachen</option>
+            </select>
+            <input type="text" id="vocabSearchInput" placeholder="Merkliste durchsuchen..." style="width: 220px;" />
+          </div>
+          <span class="muted-meta" id="vocabShownCount">0 Einträge</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fremdsprache (klickbar)</th>
+                <th>Deutsch</th>
+                <th>Sprache &amp; Notiz</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody id="vocabTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- === ABSCHNITT 8: OFFLINE-ZAHLEN-, ZEIT- & PREIS-TRAINER (0 TOKENS) === -->
+    <details class="module" id="sec-numbers">
+      <summary>
+        <div>
+          <span class="section-title">Offline-Zahlen-, Zeit- &amp; Preis-Trainer (0 Tokens)</span>
+          <div class="muted-meta">Zahlen 0–9.999 · Uhrzeiten (inkl. polnischer Umgangssprache) · Datum im Genitiv · Preise · Hör-Test</div>
+        </div>
+        <span class="summary-chevron" aria-hidden="true">▼</span>
+      </summary>
+      <div class="module-body">
+        <div class="flex-between">
+          <div class="tabs-bar" id="numModeTabs">
+            <button type="button" class="tab-btn active" data-num-mode="number">Zahlen (0–9.999)</button>
+            <button type="button" class="tab-btn" data-num-mode="time">Uhrzeiten</button>
+            <button type="button" class="tab-btn" data-num-mode="date">Datum (Genitiv)</button>
+            <button type="button" class="tab-btn" data-num-mode="price">Preise &amp; Währung</button>
+          </div>
+          <div class="flex-row">
+            <button type="button" id="numRandomBtn" class="btn-sm">Zufall</button>
+            <button type="button" id="numListenTestBtn" class="btn-primary btn-sm">Hör-Test starten</button>
+          </div>
+        </div>
+
+        <!-- Eingabe-Leiste je Modus -->
+        <div class="grid-3">
+          <div id="numInputWrap">
+            <label for="numCustomInput">Zahl eingeben (0–9999)</label>
+            <input type="number" id="numCustomInput" min="0" max="9999" value="247" />
+          </div>
+          <div id="timeInputWrap" class="hidden">
+            <label for="timeHourInput">Stunde &amp; Minute</label>
+            <div class="flex-row">
+              <input type="number" id="timeHourInput" min="0" max="23" value="14" style="width: 85px;" />
+              <span>:</span>
+              <input type="number" id="timeMinuteInput" min="0" max="59" value="45" style="width: 85px;" />
+            </div>
+          </div>
+          <div id="dateInputWrap" class="hidden">
+            <label for="dateDayInput">Tag &amp; Monat</label>
+            <div class="flex-row">
+              <input type="number" id="dateDayInput" min="1" max="31" value="12" style="width: 85px;" />
+              <select id="dateMonthInput" style="flex: 1;">
+                <option value="1">Januar</option>
+                <option value="2">Februar</option>
+                <option value="3">März</option>
+                <option value="4">April</option>
+                <option value="5" selected>Mai</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Dezember</option>
+              </select>
+            </div>
+          </div>
+          <div id="priceInputWrap" class="hidden">
+            <label for="priceMajorInput">Betrag (Einheit &amp; Cent/Groszy)</label>
+            <div class="flex-row">
+              <input type="number" id="priceMajorInput" min="0" max="999" value="14" style="width: 90px;" />
+              <span>,</span>
+              <input type="number" id="priceMinorInput" min="0" max="99" value="50" style="width: 85px;" />
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+            <button type="button" id="numComputeBtn" class="btn-sm">Anzeigen &amp; Vorlesen</button>
+            <button type="button" id="numSaveVocabBtn" class="btn-sm">In Merkliste übernehmen</button>
+          </div>
+        </div>
+
+        <div class="callout" id="numResultBox">
+          <div class="flex-between">
+            <div>
+              <div class="muted-meta" id="numResultDe">247</div>
+              <div style="font-size: 1.2rem; font-weight: 600; margin-top: 0.2rem;" id="numResultTarget">dwieście czterdzieści siedem</div>
+              <div class="muted-meta" id="numResultExtra" style="margin-top: 0.25rem;"></div>
+            </div>
+            <button type="button" id="numSpeakBtn" class="btn-primary btn-sm">Vorlesen</button>
+          </div>
+        </div>
+
+        <!-- Hör-Test Bereich -->
+        <div class="callout callout-warn hidden" id="numListenBox">
+          <div class="flex-between" style="margin-bottom: 0.5rem;">
+            <strong>Hör-Test aktiv — Ziffern oder Wert notieren</strong>
+            <button type="button" id="numListenReplayBtn" class="btn-sm">Nochmal anhören</button>
+          </div>
+          <div class="flex-row">
+            <input type="text" id="numListenAnswer" placeholder="z. B. 247 oder 14:45 oder 12.05 oder 14,50" style="flex: 1;" />
+            <button type="button" id="numListenCheckBtn" class="btn-primary btn-sm">Antwort prüfen</button>
+            <button type="button" id="numListenCloseBtn" class="btn-sm">Beenden</button>
+          </div>
+          <div id="numListenFeedback" style="margin-top: 0.5rem; font-size: 0.875rem;"></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- === ABSCHNITT 9: LEKTIONS-ARCHIV & VERLAUF (0 TOKENS) === -->
+    <details class="module" id="sec-archive">
+      <summary>
+        <div>
+          <span class="section-title">Lektions-Archiv &amp; Verlauf (0 Tokens)</span>
+          <div class="muted-meta" id="archiveSummaryMeta">0 von max. 50 gespeicherten Lektionen</div>
+        </div>
+        <span class="summary-chevron" aria-hidden="true">▼</span>
+      </summary>
+      <div class="module-body">
+        <div class="flex-between">
+          <div class="flex-row">
+            <select id="archiveFilterLang" style="width: auto;">
+              <option value="ALL">Alle Sprachen</option>
+            </select>
+          </div>
+          <div class="flex-row" id="archiveClearControls">
+            <button type="button" id="clearArchiveAskBtn" class="btn-danger btn-sm">Gesamtes Archiv löschen</button>
+          </div>
+        </div>
+
+        <div id="archiveClearConfirm" class="callout callout-err hidden">
+          <div class="flex-between">
+            <span>Wirklich alle gespeicherten Lektionen unwiderruflich entfernen?</span>
+            <div class="flex-row">
+              <button type="button" id="clearArchiveConfirmBtn" class="btn-danger btn-sm">Ja, alles löschen</button>
+              <button type="button" id="clearArchiveCancelBtn" class="btn-sm">Abbrechen</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="archiveList" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+      </div>
+    </details>
+
+  </main>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <!-- === ABSCHNITT 10: JAVASCRIPT KERNLOGIK (ES2022+) === -->
+  <script>
+    (() => {
+      "use strict";
+
+      /* 1. Exakte 8 unterstützte Sprachen im Format Name|BCP-47-Code */
+      const SUPPORTED_LANGUAGES = [
+        "Polnisch|pl-PL",
+        "Britisches Englisch|en-GB",
+        "US-Englisch|en-US",
+        "Swahili|sw-TZ",
+        "Italienisch|it-IT",
+        "Rumänisch|ro-RO",
+        "Spanisch|es-ES",
+        "Französisch|fr-FR"
+      ];
+
+      const SCENARIO_CHIPS = [
+        "Im Café bestellen",
+        "Am Bahnhof ein Ticket kaufen",
+        "Beim Arzt Symptome erklären",
+        "Wohnungsbesichtigung",
+        "Auf dem Wochenmarkt",
+        "Hotel Check-in",
+        "Vorstellungsgespräch",
+        "Smalltalk mit Nachbarn"
+      ];
+
+      const STORAGE_KEYS = {
+        settings: "sprachtrainer_settings_v1",
+        vocab: "sprachtrainer_vocab_v1",
+        archive: "sprachtrainer_lesson_archive_v1",
+        costs: "sprachtrainer_costs_v1",
+        theme: "sprachtrainer_theme_v1"
+      };
+
+      const AUTO_FALLBACK_MODELS = [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-3-flash-preview",
+        "gemini-4-hydrogen"
+      ];
+
+      const MODEL_PRICING_PER_1M = {
+        "gemini-2.5-flash": { in: 0.15, out: 0.60 },
+        "gemini-2.5-flash-lite": { in: 0.075, out: 0.30 },
+        "gemini-2.5-pro": { in: 1.25, out: 10.00 },
+        "gemini-3-flash-preview": { in: 0.15, out: 0.60 },
+        "gemini-4-hydrogen": { in: 0.15, out: 0.60 }
+      };
+
+      const AZURE_VOICE_MAP = {
+        "pl-PL": "pl-PL-ZofiaNeural",
+        "en-GB": "en-GB-SoniaNeural",
+        "en-US": "en-US-JennyNeural",
+        "sw-TZ": "sw-TZ-RehemaNeural",
+        "it-IT": "it-IT-ElsaNeural",
+        "ro-RO": "ro-RO-AlinaNeural",
+        "es-ES": "es-ES-ElviraNeural",
+        "fr-FR": "fr-FR-DeniseNeural"
+      };
+
+      const POLISH_CASES = [
+        {
+          num: 1,
+          name: "Mianownik",
+          de: "Nominativ",
+          questions: "Kto? Co? (Wer? Was?)",
+          triggers: "Subjekt im Satz, nach 'to jest'",
+          color: "var(--case-1)"
+        },
+        {
+          num: 2,
+          name: "Dopełniacz",
+          de: "Genitiv",
+          questions: "Kogo? Czego? (Wessen?)",
+          triggers: "Verneinung (nie ma), do, z, od, bez, dla, obok",
+          color: "var(--case-2)"
+        },
+        {
+          num: 3,
+          name: "Celownik",
+          de: "Dativ",
+          questions: "Komu? Czemu? (Wem?)",
+          triggers: "dziękuję, pomagam, podoba się, dzięki, przeciwko",
+          color: "var(--case-3)"
+        },
+        {
+          num: 4,
+          name: "Biernik",
+          de: "Akkusativ",
+          questions: "Kogo? Co? (Wen? Was?)",
+          triggers: "Direktes Objekt (mam, widzę, zamawiam, lubię), przez, na (wohin)",
+          color: "var(--case-4)"
+        },
+        {
+          num: 5,
+          name: "Narzędnik",
+          de: "Instrumental",
+          questions: "Kim? Czym? (Mit wem? Womit?)",
+          triggers: "z (mit), jestem (Berufe), przed, nad, pod, między",
+          color: "var(--case-5)"
+        },
+        {
+          num: 6,
+          name: "Miejscownik",
+          de: "Lokativ",
+          questions: "O kim? O czym? (Über wen? Wo?)",
+          triggers: "Immer mit Präposition: w, na (wo), o, przy, po",
+          color: "var(--case-6)"
+        },
+        {
+          num: 7,
+          name: "Wołacz",
+          de: "Vokativ",
+          questions: "O! (Anrede)",
+          triggers: "Direkte Anrede von Personen (Cześć Kasiu! Panie Marku!)",
+          color: "var(--case-7)"
+        }
+      ];
+
+      const POLISH_CASE_DRILLS = [
+        {
+          caseLabel: "2. Fall · Dopełniacz (Genitiv) nach 'bez'",
+          prompt: "Poproszę czarną kawę bez ... (cukier).",
+          answer: "cukru",
+          hint: "Maskulines Nomen auf -er -> Endung -u",
+          explanation: "Nach 'bez' (ohne) steht immer der Dopełniacz: cukier -> cukru."
+        },
+        {
+          caseLabel: "4. Fall · Biernik (Akkusativ) nach 'zamawiam'",
+          prompt: "Zamawiam ciepłą ... (herbata) z cytryną.",
+          answer: "herbatę",
+          hint: "Feminines Nomen auf -a -> Endung -ę",
+          explanation: "Im Biernik wird -a bei femininen Nomen zu -ę: herbata -> herbatę."
+        },
+        {
+          caseLabel: "5. Fall · Narzędnik (Instrumental) nach 'z'",
+          prompt: "Idę na spacer z moim ... (brat).",
+          answer: "bratem",
+          hint: "Maskulines Nomen mit 'z' -> Endung -em",
+          explanation: "Nach 'z' (mit) steht der Narzędnik: brat -> bratem."
+        },
+        {
+          caseLabel: "6. Fall · Miejscownik (Lokativ) nach 'w'",
+          prompt: "Spotykamy się w małej ... (kawiarnia) w centrum.",
+          answer: "kawiarni",
+          hint: "Feminines Nomen auf -ia -> Endung -i",
+          explanation: "Nach 'w' (wo?) steht der Miejscownik: kawiarnia -> kawiarni."
+        },
+        {
+          caseLabel: "3. Fall · Celownik (Dativ) nach 'dziękuję'",
+          prompt: "Bardzo dziękuję ... (kolega) za pomoc.",
+          answer: "koledze",
+          hint: "Maskulin auf -a mit g -> dz + e",
+          explanation: "Nach 'dziękuję' steht der Celownik: kolega -> koledze."
+        },
+        {
+          caseLabel: "7. Fall · Wołacz (Vokativ) als Anrede",
+          prompt: "Dzień dobry, ... (pani) profesor!",
+          answer: "pani",
+          hint: "Unverändert bei 'pani'",
+          explanation: "Bei 'pani' bleibt die Anredeform im Wołacz identisch: pani."
+        }
+      ];
+
+      const BASE_POLISH_ASPECTS = [
+        {
+          meaningDe: "machen / tun",
+          imperfective: "robić",
+          perfective: "zrobić",
+          exampleImp: "Codziennie robię kawę rano.",
+          examplePerf: "Już zrobiłem zakupy."
+        },
+        {
+          meaningDe: "schreiben",
+          imperfective: "pisać",
+          perfective: "napisać",
+          exampleImp: "Piszę długi list do przyjaciela.",
+          examplePerf: "Napisałem ważną wiadomość."
+        },
+        {
+          meaningDe: "lesen",
+          imperfective: "czytać",
+          perfective: "przeczytać",
+          exampleImp: "Wieczorem lubię czytać książki.",
+          examplePerf: "Przeczytałem cały artykuł w dziesięć minut."
+        },
+        {
+          meaningDe: "kaufen",
+          imperfective: "kupować",
+          perfective: "kupić",
+          exampleImp: "Zawsze kupuję świeży chleb w piekarni.",
+          examplePerf: "Kupiłem bilety na pociąg."
+        },
+        {
+          meaningDe: "nehmen",
+          imperfective: "brać",
+          perfective: "wziąć",
+          exampleImp: "Biorę parasol, kiedy pada deszcz.",
+          examplePerf: "Wziąłem taksówkę na dworzec."
+        },
+        {
+          meaningDe: "bestellen",
+          imperfective: "zamawiać",
+          perfective: "zamówić",
+          exampleImp: "Często zamawiam herbatę z miodem.",
+          examplePerf: "Zamówiliśmy stolik przy oknie."
+        }
+      ];
+
+      /* Demo-Lektion (0 Tokens) */
+      const DEMO_LESSON = {
+        langEntry: "Polnisch|pl-PL",
+        level: "B1",
+        mode: "Dialog",
+        topic: "Im Café bestellen und bezahlen",
+        title: "Kawa w centrum Krakowa",
+        sentences: [
+          {
+            speaker: "Kelner",
+            plTxt: "Dzień dobry, czy mogę przyjąć zamówienie?",
+            deTxt: "Guten Tag, darf ich Ihre Bestellung aufnehmen?",
+            vocab: [
+              { word: "zamówienie", translation: "die Bestellung", note: "Biernik" }
+            ]
+          },
+          {
+            speaker: "Anna",
+            plTxt: "Dzień dobry! Poproszę duże cappuccino bez cukru.",
+            deTxt: "Guten Tag! Ich hätte gern einen großen Cappuccino ohne Zucker.",
+            vocab: [
+              { word: "bez cukru", translation: "ohne Zucker", note: "Dopełniacz" }
+            ]
+          },
+          {
+            speaker: "Kelner",
+            plTxt: "Oczywiście. Czy życzy sobie pani coś słodkiego do kawy?",
+            deTxt: "Natürlich. Wünschen Sie etwas Süßes zum Kaffee?",
+            vocab: [
+              { word: "coś słodkiego", translation: "etwas Süßes", note: "Genitiv nach coś" }
+            ]
+          },
+          {
+            speaker: "Anna",
+            plTxt: "Tak, wezmę kawałek sernika z rodzynkami.",
+            deTxt: "Ja, ich nehme ein Stück Käsekuchen mit Rosinen.",
+            vocab: [
+              { word: "kawałek sernika", translation: "ein Stück Käsekuchen", note: "Dopełniacz" }
+            ]
+          },
+          {
+            speaker: "Anna",
+            plTxt: "Przepraszam, czy mogę zapłacić kartą przy stoliku?",
+            deTxt: "Entschuldigung, kann ich am Tisch mit Karte zahlen?",
+            vocab: [
+              { word: "zapłacić kartą", translation: "mit Karte zahlen", note: "Narzędnik" }
+            ]
+          }
+        ],
+        grammarCoach: {
+          topic: "Bestellen mit Genitiv (bez cukru) & Instrumental (kartą)",
+          explanation: "Beim Bestellen im Polnischen treffen direkt mehrere wichtige Fälle aufeinander: 'bez' (ohne) verlangt stets den Genitiv (Dopełniacz), während das Zahlungsmittel ohne Präposition im Instrumental (Narzędnik) steht.",
+          tableRows: [
+            { form: "bez + Dopełniacz", usage: "ohne etwas", example: "kawa bez cukru" },
+            { form: "z + Narzędnik", usage: "mit Zutat/Begleitung", example: "sernik z rodzynkami" },
+            { form: "płacić + Narzędnik", usage: "Zahlungsmittel", example: "zapłacić kartą" }
+          ],
+          pitfalls: [
+            "Bei 'bez cukru' niemals den Nominativ 'cukier' verwenden.",
+            "Bei Zahlungsmitteln wie 'kartą' oder 'gotówką' entfällt die Präposition 'z'."
+          ],
+          examples: [
+            { target: "Poproszę herbatę bez cytryny.", de: "Ich hätte gern Tee ohne Zitrone." },
+            { target: "Zawsze płacę telefonem.", de: "Ich zahle immer mit dem Telefon." }
+          ],
+          drills: [
+            {
+              prompt: "Forme um (ohne Milch): Poproszę kawę bez ___ (mleko).",
+              hint: "Neutrales -o wird im Dopełniacz zu -a.",
+              solution: "mleka"
+            },
+            {
+              prompt: "Forme um (mit Bargeld zahlen): Chcę zapłacić ___ (gotówka).",
+              hint: "Feminines -a wird im Narzędnik zu -ą.",
+              solution: "gotówką"
+            }
+          ]
+        },
+        verbConjugator: {
+          infinitive: "zamawiać",
+          translation: "bestellen (unvollendet)",
+          present: [
+            { person: "ja", form: "zamawiam", de: "ich bestelle" },
+            { person: "ty", form: "zamawiasz", de: "du bestellst" },
+            { person: "on/ona", form: "zamawia", de: "er/sie bestellt" },
+            { person: "my", form: "zamawiamy", de: "wir bestellen" },
+            { person: "wy", form: "zamawiacie", de: "ihr bestellt" },
+            { person: "oni/one", form: "zamawiają", de: "sie bestellen" }
+          ],
+          past: [
+            { person: "ja (m/f)", form: "zamawiałem / zamawiałam", de: "ich bestellte" },
+            { person: "ty (m/f)", form: "zamawiałeś / zamawiałaś", de: "du bestelltest" },
+            { person: "on / ona", form: "zamawiał / zamawiała", de: "er / sie bestellte" },
+            { person: "my", form: "zamawialiśmy / zamawiałyśmy", de: "wir bestellten" },
+            { person: "wy", form: "zamawialiście / zamawiałyście", de: "ihr bestelltet" },
+            { person: "oni / one", form: "zamawiali / zamawiały", de: "sie bestellten" }
+          ],
+          future: [
+            { person: "ja", form: "będę zamawiać", de: "ich werde bestellen" },
+            { person: "ty", form: "będziesz zamawiać", de: "du wirst bestellen" },
+            { person: "on/ona", form: "będzie zamawiać", de: "er/sie wird bestellen" },
+            { person: "my", form: "będziemy zamawiać", de: "wir werden bestellen" },
+            { person: "wy", form: "będziecie zamawiać", de: "ihr werdet bestellen" },
+            { person: "oni/one", form: "będą zamawiać", de: "sie werden bestellen" }
+          ]
+        },
+        polishSpecial: {
+          caseAnalysis: [
+            { phrase: "zamówienie", caseName: "Biernik", caseIndex: 4, explanation: "Direktes Objekt nach przyjąć" },
+            { phrase: "bez cukru", caseName: "Dopełniacz", caseIndex: 2, explanation: "Nach Präposition 'bez'" },
+            { phrase: "do kawy", caseName: "Dopełniacz", caseIndex: 2, explanation: "Nach Präposition 'do'" },
+            { phrase: "z rodzynkami", caseName: "Narzędnik", caseIndex: 5, explanation: "Plural-Instrumental nach 'z'" },
+            { phrase: "kartą", caseName: "Narzędnik", caseIndex: 5, explanation: "Werkzeug / Zahlungsmittel" },
+            { phrase: "przy stoliku", caseName: "Miejscownik", caseIndex: 6, explanation: "Ortsangabe nach 'przy'" }
+          ],
+          aspectPairs: [
+            {
+              imperfective: "zamawiać",
+              perfective: "zamówić",
+              meaningDe: "bestellen",
+              exampleImp: "Zamawiam tu codziennie.",
+              examplePerf: "Zamówiłem kawę."
+            },
+            {
+              imperfective: "płacić",
+              perfective: "zapłacić",
+              meaningDe: "bezahlen",
+              exampleImp: "Płacę zwykle gotówką.",
+              examplePerf: "Zapłaciłem kartą."
+            }
+          ]
+        }
+      };
+
+      /* === ZUSTAND === */
+      const state = {
+        settings: {
+          geminiKey: "",
+          gcTtsKey: "",
+          azureTtsKey: "",
+          azureRegion: "germanywestcentral",
+          azureRegionMigrated: true,
+          model: "auto",
+          audioProvider: "browser",
+          voiceURI: "",
+          rate: 1.0,
+          pitch: 1.0
+        },
+        costs: {
+          lastModel: "—",
+          promptTokens: 0,
+          outputTokens: 0,
+          lastCost: 0,
+          totalCost: 0
+        },
+        lesson: structuredClone(DEMO_LESSON),
+        showTranslation: true,
+        clozeActive: false,
+        clozeItems: [],
+        activeTense: "present",
+        polishDrillIdx: 0,
+        vocab: [],
+        fcIndex: 0,
+        fcFlipped: false,
+        archive: [],
+        numMode: "number",
+        numCurrent: { de: "247", target: "dwieście czterdzieści siedem", extra: "", answerKey: "247" },
+        listenTestActive: false,
+        audioCache: new Map(),
+        audioElement: null,
+        speechQueueActive: false,
+        speechPaused: false,
+        liveModels: []
+      };
+
+      /* === HILFSFUNKTIONEN === */
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = String(text ?? "");
+        return div.innerHTML;
+      }
+
+      function showToast(message) {
+        const region = $("toastRegion");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = message;
+        region.appendChild(el);
+        setTimeout(() => {
+          el.remove();
+        }, 3200);
+      }
+
+      function parseLangEntry(entry) {
+        const parts = String(entry || "Polnisch|pl-PL").split("|");
+        return {
+          name: parts.at(0) || "Polnisch",
+          code: parts.at(1) || "pl-PL"
+        };
+      }
+
+      function getCurrentLang() {
+        return parseLangEntry($("langSelect").value);
+      }
+
+      function loadFromStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveToStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          showToast("Hinweis: Lokaler Speicher voll oder blockiert.");
+        }
+      }
+
+      /* === THEME === */
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        $("themeToggleBtn").textContent = theme === "dark" ? "Hellmodus" : "Dunkelmodus";
+        saveToStorage(STORAGE_KEYS.theme, theme);
+      }
+
+      /* === INITIALISIERUNG DER SPRACHEN & CHIPS === */
+      function initSelectors() {
+        const langSelect = $("langSelect");
+        const vocabFilter = $("vocabFilterLang");
+        const archiveFilter = $("archiveFilterLang");
+
+        langSelect.innerHTML = "";
+        for (const entry of SUPPORTED_LANGUAGES) {
+          const { name, code } = parseLangEntry(entry);
+          const opt = document.createElement("option");
+          opt.value = entry;
+          opt.textContent = `${name} (${code})`;
+          langSelect.appendChild(opt);
+
+          const optV = document.createElement("option");
+          optV.value = entry;
+          optV.textContent = name;
+          vocabFilter.appendChild(optV);
+
+          const optA = document.createElement("option");
+          optA.value = entry;
+          optA.textContent = name;
+          archiveFilter.appendChild(optA);
+        }
+
+        const chipsWrap = $("scenarioChips");
+        chipsWrap.innerHTML = "";
+        for (const scenario of SCENARIO_CHIPS) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn";
+          btn.textContent = scenario;
+          btn.addEventListener("click", () => {
+            $("topicInput").value = scenario;
+            for (const c of chipsWrap.querySelectorAll(".chip-btn")) {
+              c.classList.remove("active");
+            }
+            btn.classList.add("active");
+          });
+          chipsWrap.appendChild(btn);
+        }
+      }
+
+      /* === EINSTELLUNGEN LADEN & SPEICHERN === */
+      function loadSettings() {
+        const saved = loadFromStorage(STORAGE_KEYS.settings, {});
+        state.settings = { ...state.settings, ...saved };
+        if (!saved.azureRegionMigrated && (!saved.azureRegion || saved.azureRegion === "westeurope" || saved.azureRegion === "westeuropa")) {
+          state.settings.azureRegion = "germanywestcentral";
+          state.settings.azureRegionMigrated = true;
+          saveToStorage(STORAGE_KEYS.settings, state.settings);
+        }
+        $("geminiKeyInput").value = state.settings.geminiKey || "";
+        $("gcTtsKeyInput").value = state.settings.gcTtsKey || "";
+        $("azureTtsKeyInput").value = state.settings.azureTtsKey || "";
+        $("azureRegionInput").value = state.settings.azureRegion || "germanywestcentral";
+        $("geminiModelSelect").value = state.settings.model || "auto";
+        $("audioProviderSelect").value = state.settings.audioProvider || "browser";
+        $("rateRange").value = String(state.settings.rate ?? 1.0);
+        $("pitchRange").value = String(state.settings.pitch ?? 1.0);
+        $("rateValue").textContent = `${Number(state.settings.rate ?? 1.0).toFixed(2)}x`;
+        $("pitchValue").textContent = `${Number(state.settings.pitch ?? 1.0).toFixed(2)}`;
+
+        if (!state.settings.geminiKey) {
+          $("sec-settings").open = true;
+        }
+        updateSettingsSummary();
+      }
+
+      function saveSettingsFromUI() {
+        state.settings.geminiKey = $("geminiKeyInput").value.trim();
+        state.settings.gcTtsKey = $("gcTtsKeyInput").value.trim();
+        state.settings.azureTtsKey = $("azureTtsKeyInput").value.trim();
+        state.settings.azureRegion = ($("azureRegionInput").value.trim() || "germanywestcentral").toLowerCase().replace(/\s+/g, "");
+        state.settings.azureRegionMigrated = true;
+        $("azureRegionInput").value = state.settings.azureRegion;
+        state.settings.model = $("geminiModelSelect").value;
+        state.settings.audioProvider = $("audioProviderSelect").value;
+        state.settings.voiceURI = $("browserVoiceSelect").value;
+        state.settings.rate = Number($("rateRange").value);
+        state.settings.pitch = Number($("pitchRange").value);
+        saveToStorage(STORAGE_KEYS.settings, state.settings);
+        updateSettingsSummary();
+        showToast("Einstellungen lokal gespeichert.");
+      }
+
+      function updateSettingsSummary() {
+        const providerNames = {
+          browser: "Browser-Stimme (0 Tokens)",
+          google: "Google Cloud TTS",
+          azure: "Microsoft Azure TTS"
+        };
+        const pLabel = providerNames[state.settings.audioProvider] || "Browser-Stimme";
+        const keyLabel = state.settings.geminiKey ? "Gemini-Key hinterlegt" : "Kein Gemini-Key";
+        $("settingsSummaryMeta").textContent = `${pLabel} · ${keyLabel} · Modell: ${state.settings.model}`;
+      }
+
+      /* === BROWSER-STIMMEN FILTERN === */
+      function populateVoices() {
+        if (!("speechSynthesis" in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        const select = $("browserVoiceSelect");
+        const { code } = getCurrentLang();
+        const prefix = code.split("-").at(0);
+
+        const matching = voices.filter((v) =>
+          v.lang.toLowerCase().startsWith(code.toLowerCase()) ||
+          v.lang.toLowerCase().startsWith(prefix.toLowerCase())
+        );
+
+        select.innerHTML = "";
+        if (matching.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = `System-Standard für ${code} (keine lokale Stimme gefunden)`;
+          select.appendChild(opt);
+          return;
+        }
+
+        for (const voice of matching) {
+          const opt = document.createElement("option");
+          opt.value = voice.voiceURI;
+          opt.textContent = `${voice.name} (${voice.lang})`;
+          if (voice.voiceURI === state.settings.voiceURI) {
+            opt.selected = true;
+          }
+          select.appendChild(opt);
+        }
+      }
+
+      /* === HYBRIDE AUDIO-ENGINE === */
+      function stopAllAudio() {
+        state.speechQueueActive = false;
+        state.speechPaused = false;
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        if (state.audioElement) {
+          state.audioElement.pause();
+          state.audioElement.currentTime = 0;
+        }
+        for (const el of document.querySelectorAll(".sentence-item.speaking")) {
+          el.classList.remove("speaking");
+        }
+        $("pauseAudioBtn").textContent = "Pause";
+      }
+
+      async function speakText(text, langCodeOverride = null, highlightEl = null) {
+        const cleanText = String(text || "").trim();
+        if (!cleanText) return;
+
+        const { code } = getCurrentLang();
+        const targetCode = langCodeOverride || code;
+        const provider = state.settings.audioProvider;
+
+        for (const el of document.querySelectorAll(".sentence-item.speaking")) {
+          el.classList.remove("speaking");
+        }
+        if (highlightEl) {
+          highlightEl.classList.add("speaking");
+        }
+
+        if (provider === "google" && state.settings.gcTtsKey) {
+          try {
+            await playGoogleCloudTts(cleanText, targetCode);
+            if (highlightEl) highlightEl.classList.remove("speaking");
+            return;
+          } catch (err) {
+            showToast(`Google TTS Fehler (${err.message}) – Fallback auf Browser-Stimme.`);
+          }
+        }
+
+        if (provider === "azure" && state.settings.azureTtsKey) {
+          try {
+            await playAzureTts(cleanText, targetCode);
+            if (highlightEl) highlightEl.classList.remove("speaking");
+            return;
+          } catch (err) {
+            showToast(`Azure TTS Fehler (${err.message}) – Fallback auf Browser-Stimme.`);
+          }
+        }
+
+        await playBrowserSpeech(cleanText, targetCode);
+        if (highlightEl) highlightEl.classList.remove("speaking");
+      }
+
+      function playBrowserSpeech(text, langCode) {
+        return new Promise((resolve) => {
+          if (!("speechSynthesis" in window)) {
+            showToast("Browser unterstützt keine Sprachausgabe.");
+            resolve();
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = langCode;
+          utter.rate = state.settings.rate || 1.0;
+          utter.pitch = state.settings.pitch || 1.0;
+
+          const voices = window.speechSynthesis.getVoices();
+          const chosen = voices.find((v) => v.voiceURI === $("browserVoiceSelect").value) ||
+            voices.find((v) => v.lang.toLowerCase() === langCode.toLowerCase()) ||
+            voices.find((v) => v.lang.toLowerCase().startsWith(langCode.split("-").at(0).toLowerCase()));
+          if (chosen) utter.voice = chosen;
+
+          utter.onend = () => resolve();
+          utter.onerror = () => resolve();
+          window.speechSynthesis.speak(utter);
+        });
+      }
+
+      async function playAudioBlobUrl(url) {
+        return new Promise((resolve, reject) => {
+          if (!state.audioElement) {
+            state.audioElement = new Audio();
+          }
+          state.audioElement.src = url;
+          state.audioElement.playbackRate = state.settings.rate || 1.0;
+          state.audioElement.onended = () => resolve();
+          state.audioElement.onerror = () => reject(new Error("Audio-Wiedergabe fehlgeschlagen"));
+          state.audioElement.play().catch(reject);
+        });
+      }
+
+      async function playGoogleCloudTts(text, langCode) {
+        const cacheKey = `gc|${langCode}|${text}`;
+        if (state.audioCache.has(cacheKey)) {
+          await playAudioBlobUrl(state.audioCache.get(cacheKey));
+          return;
+        }
+        const gcLang = langCode === "sw-TZ" ? "sw-KE" : langCode;
+        const url = `https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(state.settings.gcTtsKey)}`;
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            input: { text },
+            voice: { languageCode: gcLang, ssmlGender: "NEUTRAL" },
+            audioConfig: {
+              audioEncoding: "MP3",
+              speakingRate: state.settings.rate || 1.0
+            }
+          })
+        });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        const data = await resp.json();
+        const binStr = atob(data.audioContent);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i += 1) {
+          bytes[i] = binStr.charCodeAt(i);
+        }
+        const blobUrl = URL.createObjectURL(new Blob([bytes], { type: "audio/mp3" }));
+        state.audioCache.set(cacheKey, blobUrl);
+        $("audioCacheInfo").textContent = `Audio-Zwischenspeicher: ${state.audioCache.size} Einträge`;
+        await playAudioBlobUrl(blobUrl);
+      }
+
+      async function playAzureTts(text, langCode) {
+        const cacheKey = `az|${langCode}|${text}`;
+        if (state.audioCache.has(cacheKey)) {
+          await playAudioBlobUrl(state.audioCache.get(cacheKey));
+          return;
+        }
+        const region = state.settings.azureRegion || "germanywestcentral";
+        const voiceName = AZURE_VOICE_MAP[langCode] || "en-GB-SoniaNeural";
+        const ssml = `<speak version="1.0" xml:lang="${langCode}"><voice name="${voiceName}">${escapeHtml(text)}</voice></speak>`;
+        const url = `https://${encodeURIComponent(region)}.tts.speech.microsoft.com/cognitiveservices/v1`;
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Ocp-Apim-Subscription-Key": state.settings.azureTtsKey,
+            "Content-Type": "application/ssml+xml",
+            "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3"
+          },
+          body: ssml
+        });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        state.audioCache.set(cacheKey, blobUrl);
+        $("audioCacheInfo").textContent = `Audio-Zwischenspeicher: ${state.audioCache.size} Einträge`;
+        await playAudioBlobUrl(blobUrl);
+      }
+
+      async function playAllSentences() {
+        stopAllAudio();
+        const items = Array.from(document.querySelectorAll("#sentencesContainer .sentence-item"));
+        if (items.length === 0) return;
+        state.speechQueueActive = true;
+        for (const item of items) {
+          if (!state.speechQueueActive) break;
+          const text = item.getAttribute("data-speak") || "";
+          await speakText(text, null, item);
+        }
+        state.speechQueueActive = false;
+      }
+
+      function togglePauseAudio() {
+        if (state.settings.audioProvider === "browser" && "speechSynthesis" in window) {
+          if (window.speechSynthesis.speaking) {
+            if (window.speechSynthesis.paused) {
+              window.speechSynthesis.resume();
+              state.speechPaused = false;
+              $("pauseAudioBtn").textContent = "Pause";
+            } else {
+              window.speechSynthesis.pause();
+              state.speechPaused = true;
+              $("pauseAudioBtn").textContent = "Weiter";
+            }
+          }
+          return;
+        }
+        if (state.audioElement && state.audioElement.src) {
+          if (state.audioElement.paused) {
+            state.audioElement.play();
+            $("pauseAudioBtn").textContent = "Pause";
+          } else {
+            state.audioElement.pause();
+            $("pauseAudioBtn").textContent = "Weiter";
+          }
+        }
+      }
+
+      /* === VERBINDUNGS-AMPEL & LIVE-MODELLE === */
+      function setAmpel(id, level, title, detail) {
+        const el = $(id);
+        const cls = level === "ok" ? "status-ok" : level === "err" ? "status-err" : "status-warn";
+        const icon = level === "ok" ? "🟢" : level === "err" ? "🔴" : "🟡";
+        el.innerHTML = `<div class="status-line ${cls}">${icon} ${escapeHtml(title)}</div><div class="muted-meta">${escapeHtml(detail)}</div>`;
+      }
+
+      async function fetchAvailableModels() {
+        const key = $("geminiKeyInput").value.trim() || state.settings.geminiKey;
+        if (!key) {
+          showToast("Bitte zuerst einen Gemini API-Key eingeben.");
+          return;
+        }
+        const btn = $("fetchModelsBtn");
+        btn.disabled = true;
+        btn.textContent = "Lade...";
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+          if (!resp.ok) {
+            throw new Error(`HTTP ${resp.status}`);
+          }
+          const data = await resp.json();
+          const models = (data.models || [])
+            .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+            .map((m) => m.name.replace("models/", ""))
+            .filter((name) => name.includes("gemini"));
+
+          if (models.length === 0) {
+            throw new Error("Keine Gemini-Modelle gefunden");
+          }
+
+          state.liveModels = models;
+          const select = $("geminiModelSelect");
+          const current = select.value;
+          select.innerHTML = `<option value="auto">Auto-Sparmodus (Fallback bei 429)</option>`;
+          for (const m of models) {
+            const opt = document.createElement("option");
+            opt.value = m;
+            opt.textContent = m;
+            select.appendChild(opt);
+          }
+          if (models.includes(current)) {
+            select.value = current;
+          }
+          showToast(`${models.length} Gemini-Modelle live aktualisiert.`);
+        } catch (err) {
+          showToast(`Modelle konnten nicht geladen werden: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Modelle laden";
+        }
+      }
+
+      async function testConnections() {
+        saveSettingsFromUI();
+        const gKey = state.settings.geminiKey;
+        const gcKey = state.settings.gcTtsKey;
+        const azKey = state.settings.azureTtsKey;
+        const azReg = state.settings.azureRegion || "germanywestcentral";
+
+        if (!gKey) {
+          setAmpel("ampelGemini", "warn", "Gemini API · Offline / Kein Key", "Kein API-Key eingetragen");
+        } else {
+          setAmpel("ampelGemini", "warn", "Gemini API · Prüfe...", "Verbindung wird getestet");
+          try {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(gKey)}`);
+            if (r.ok) {
+              const d = await r.json();
+              setAmpel("ampelGemini", "ok", "Gemini API · Verbunden", `${(d.models || []).length} Modelle erreichbar`);
+            } else {
+              setAmpel("ampelGemini", "err", `Gemini API · Fehler (${r.status})`, "API-Key oder Berechtigung prüfen");
+            }
+          } catch (e) {
+            setAmpel("ampelGemini", "err", "Gemini API · Netzwerkfehler", e.message);
+          }
+        }
+
+        if (!gcKey) {
+          setAmpel("ampelGoogle", "warn", "Google Cloud TTS · Offline / Kein Key", "Optional für HD-Stimmen");
+        } else {
+          try {
+            const r = await fetch(`https://texttospeech.googleapis.com/v1/voices?key=${encodeURIComponent(gcKey)}`);
+            if (r.ok) {
+              const d = await r.json();
+              setAmpel("ampelGoogle", "ok", "Google Cloud TTS · Verbunden", `${(d.voices || []).length} Stimmen aktiv`);
+            } else {
+              setAmpel("ampelGoogle", "err", `Google Cloud TTS · Fehler (${r.status})`, "Cloud TTS API-Freigabe prüfen");
+            }
+          } catch (e) {
+            setAmpel("ampelGoogle", "err", "Google Cloud TTS · Netzwerkfehler", e.message);
+          }
+        }
+
+        if (!azKey) {
+          setAmpel("ampelAzure", "warn", "Microsoft Azure TTS · Offline / Kein Key", "Optional inkl. Swahili Neural");
+        } else {
+          try {
+            const r = await fetch(`https://${encodeURIComponent(azReg)}.tts.speech.microsoft.com/cognitiveservices/voices/list`, {
+              headers: { "Ocp-Apim-Subscription-Key": azKey }
+            });
+            if (r.ok) {
+              const d = await r.json();
+              setAmpel("ampelAzure", "ok", "Microsoft Azure TTS · Verbunden", `${d.length} Neural-Stimmen (${azReg})`);
+            } else {
+              setAmpel("ampelAzure", "err", `Microsoft Azure TTS · Fehler (${r.status})`, `Region (${azReg}) oder Key prüfen`);
+            }
+          } catch (e) {
+            setAmpel("ampelAzure", "err", "Microsoft Azure TTS · Netzwerkfehler", e.message);
+          }
+        }
+      }
+
+      /* === GEMINI API & LIVE-KOSTENRECHNER === */
+      function loadCosts() {
+        const saved = loadFromStorage(STORAGE_KEYS.costs, null);
+        if (saved) state.costs = saved;
+        renderCosts();
+      }
+
+      function renderCosts() {
+        $("costModel").textContent = state.costs.lastModel || "—";
+        $("costTokens").textContent = `${state.costs.promptTokens} / ${state.costs.outputTokens}`;
+        $("costLast").textContent = `$${state.costs.lastCost.toFixed(5)}`;
+        $("costTotal").textContent = `$${state.costs.totalCost.toFixed(5)}`;
+      }
+
+      function recordCost(modelId, usageMetadata) {
+        const pTok = usageMetadata?.promptTokenCount || 0;
+        const oTok = usageMetadata?.candidatesTokenCount || 0;
+        const rates = MODEL_PRICING_PER_1M[modelId] || { in: 0.15, out: 0.60 };
+        const callCost = (pTok / 1e6) * rates.in + (oTok / 1e6) * rates.out;
+
+        state.costs.lastModel = modelId;
+        state.costs.promptTokens = pTok;
+        state.costs.outputTokens = oTok;
+        state.costs.lastCost = callCost;
+        state.costs.totalCost += callCost;
+        saveToStorage(STORAGE_KEYS.costs, state.costs);
+        renderCosts();
+      }
+
+      async function callGeminiJson(promptText, systemInstruction) {
+        const apiKey = state.settings.geminiKey || $("geminiKeyInput").value.trim();
+        if (!apiKey) {
+          throw new Error("Bitte zuerst einen Google Gemini API-Key in den Einstellungen hinterlegen.");
+        }
+
+        const selectedModel = state.settings.model || "auto";
+        const candidates = selectedModel === "auto"
+          ? [...new Set([...AUTO_FALLBACK_MODELS, ...state.liveModels.filter((m) => m.includes("flash") || m.includes("lite"))])]
+          : [selectedModel];
+
+        let lastError = null;
+        for (const modelId of candidates) {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const resp = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: "user", parts: [{ text: promptText }] }],
+              generationConfig: {
+                responseMimeType: "application/json"
+              }
+            })
+          });
+
+          if (resp.status === 429 || resp.status === 404) {
+            lastError = new Error(`Modell ${modelId}: HTTP ${resp.status}`);
+            continue;
+          }
+
+          if (!resp.ok) {
+            const errBody = await resp.text();
+            throw new Error(`HTTP ${resp.status}: ${errBody.slice(0, 160)}`);
+          }
+
+          const data = await resp.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error("Leere Antwort vom Gemini-Modell erhalten.");
+          }
+
+          recordCost(modelId, data.usageMetadata);
+          return { parsed: JSON.parse(rawText), usedModel: modelId };
+        }
+
+        throw lastError || new Error("Alle Modelle sind aktuell ausgelastet (HTTP 429).");
+      }
+
+      async function generateLesson() {
+        const langEntry = $("langSelect").value;
+        const { name: langName, code: langCode } = parseLangEntry(langEntry);
+        const level = $("levelSelect").value;
+        const mode = $("modeSelect").value;
+        const length = $("lengthSelect").value;
+        const topic = $("topicInput").value.trim() || "Alltagssituation";
+
+        const statusBox = $("generateStatusBox");
+        statusBox.className = "callout";
+        statusBox.textContent = `Generiere ${mode} auf ${langName} (${level})...`;
+        statusBox.classList.remove("hidden");
+
+        $("generateLessonBtn").disabled = true;
+        $("topGenerateBtn").disabled = true;
+
+        const isPolish = langCode === "pl-PL";
+        const systemInstruction = `Du bist ein erfahrener Sprachdidaktik-Experte. Antworte strikt mit gültigem JSON ohne Markdown-Codeblöcke. Alle Erklärungen und Übersetzungen sind auf Deutsch. Alle Zielsprachen-Texte sind authentisch auf ${langName} (${langCode}).`;
+
+        const promptText = `Erstelle eine komplette Sprachlektion als JSON:
+- Sprache: ${langName} (${langCode})
+- Niveau: ${level}
+- Format: ${mode}
+- Länge: exakt ${length} Sätze
+- Thema: ${topic}
+
+Gib exakt dieses JSON-Schema zurück:
+{
+  "title": "Lektionstitel in der Zielsprache",
+  "sentences": [
+    {
+      "speaker": "Optionaler Sprechername bei Dialog, sonst leer",
+      "plTxt": "Satz in der Zielsprache",
+      "deTxt": "Natürliche deutsche Übersetzung",
+      "vocab": [
+        { "word": "Schlüsselwort aus dem Satz", "translation": "Deutsche Bedeutung", "note": "Grammatikhinweis" }
+      ]
+    }
+  ],
+  "grammarCoach": {
+    "topic": "Zentrales Grammatikthema dieser Lektion",
+    "explanation": "Prägnante Erklärung auf Deutsch",
+    "tableRows": [
+      { "form": "Form/Struktur", "usage": "Verwendung", "example": "Kurzes Beispiel in Zielsprache" }
+    ],
+    "pitfalls": ["Stolperfalle 1", "Stolperfalle 2"],
+    "examples": [
+      { "target": "Beispielsatz in Zielsprache", "de": "Deutsche Übersetzung" }
+    ],
+    "drills": [
+      { "prompt": "Umformungs-Drill 1 mit Lücke ___", "hint": "Kurzer Tipp", "solution": "Exaktes Lösungswort" },
+      { "prompt": "Umformungs-Drill 2 mit Lücke ___", "hint": "Kurzer Tipp", "solution": "Exaktes Lösungswort" }
+    ]
+  },
+  "verbConjugator": {
+    "infinitive": "Ein wichtiges Verb aus der Lektion",
+    "translation": "Deutsche Bedeutung",
+    "present": [{ "person": "1. Sg.", "form": "konjugierte Form", "de": "Übersetzung" }],
+    "past": [{ "person": "1. Sg.", "form": "Vergangenheitsform", "de": "Übersetzung" }],
+    "future": [{ "person": "1. Sg.", "form": "Zukunftsform", "de": "Übersetzung" }]
+  }${isPolish ? `,
+  "polishSpecial": {
+    "caseAnalysis": [
+      { "phrase": "Wortgruppe aus dem Text", "caseName": "Mianownik|Dopełniacz|Celownik|Biernik|Narzędnik|Miejscownik|Wołacz", "caseIndex": 2, "explanation": "Warum dieser Fall?" }
+    ],
+    "aspectPairs": [
+      { "imperfective": "Unvollendetes Verb", "perfective": "Vollendetes Verb", "meaningDe": "Bedeutung", "exampleImp": "Beispielsatz", "examplePerf": "Beispielsatz" }
+    ]
+  }` : ""}
+}
+Stelle sicher, dass verbConjugator in jeder Zeit 6 Personen enthält (1. Sg. bis 3. Pl.).`;
+
+        try {
+          const { parsed, usedModel } = await callGeminiJson(promptText, systemInstruction);
+          state.lesson = {
+            langEntry,
+            level,
+            mode,
+            topic,
+            title: parsed.title || topic,
+            sentences: Array.isArray(parsed.sentences) ? parsed.sentences : [],
+            grammarCoach: parsed.grammarCoach || DEMO_LESSON.grammarCoach,
+            verbConjugator: parsed.verbConjugator || DEMO_LESSON.verbConjugator,
+            polishSpecial: parsed.polishSpecial || null
+          };
+          state.clozeActive = false;
+          renderLesson();
+          saveLessonToArchive(true);
+
+          statusBox.className = "callout callout-ok";
+          statusBox.textContent = `Lektion erstellt mit ${usedModel} und automatisch im Archiv gespeichert.`;
+        } catch (err) {
+          statusBox.className = "callout callout-err";
+          statusBox.textContent = `Fehler bei der Generierung: ${err.message}`;
+        } finally {
+          $("generateLessonBtn").disabled = false;
+          $("topGenerateBtn").disabled = false;
+        }
+      }
+
+      async function conjugateCustomVerb() {
+        const verb = $("customVerbInput").value.trim();
+        if (!verb) {
+          showToast("Bitte ein Verb eingeben.");
+          return;
+        }
+        const { name: langName, code: langCode } = getCurrentLang();
+        const btn = $("conjugateCustomBtn");
+        btn.disabled = true;
+        btn.textContent = "Lade...";
+
+        const sys = `Du bist ein Sprachlehrer. Gib ausschließlich valides JSON ohne Markdown zurück.`;
+        const prompt = `Konjugiere das Verb "${verb}" in ${langName} (${langCode}) in den drei Zeiten Gegenwart (present), Vergangenheit (past) und Zukunft (future) mit jeweils 6 Personen.
+Schema:
+{
+  "infinitive": "Infinitiv in Zielsprache",
+  "translation": "Deutsche Bedeutung",
+  "present": [{ "person": "Person", "form": "Form", "de": "Deutsch" }],
+  "past": [{ "person": "Person", "form": "Form", "de": "Deutsch" }],
+  "future": [{ "person": "Person", "form": "Form", "de": "Deutsch" }]
+}`;
+
+        try {
+          const { parsed } = await callGeminiJson(prompt, sys);
+          state.lesson.verbConjugator = parsed;
+          renderConjugator();
+          showToast(`Verb "${parsed.infinitive}" konjugiert.`);
+        } catch (err) {
+          showToast(`Konjugation fehlgeschlagen: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Konjugieren";
+        }
+      }
+
+      /* === RENDERING DER LEKTION === */
+      function renderLesson() {
+        const lesson = state.lesson;
+        const { name: langName, code: langCode } = parseLangEntry(lesson.langEntry);
+
+        $("lessonMetaText").textContent = `${langName} (${langCode}) · Niveau ${lesson.level} · ${lesson.mode}`;
+        $("lessonTitle").textContent = lesson.title || "Lektion";
+
+        const container = $("sentencesContainer");
+        container.innerHTML = "";
+        const vocabItems = [];
+
+        for (const s of lesson.sentences || []) {
+          const item = document.createElement("div");
+          item.className = "sentence-item";
+          item.setAttribute("data-speak", s.plTxt || "");
+
+          const targetLine = document.createElement("div");
+          targetLine.className = "sentence-target";
+
+          const leftSpan = document.createElement("span");
+          if (s.speaker) {
+            const spk = document.createElement("span");
+            spk.className = "speaker-tag";
+            spk.textContent = `${s.speaker}:`;
+            leftSpan.appendChild(spk);
+          }
+          leftSpan.appendChild(document.createTextNode(s.plTxt || ""));
+
+          const speakLabel = document.createElement("span");
+          speakLabel.className = "muted-meta";
+          speakLabel.textContent = "Vorlesen";
+          speakLabel.style.flexShrink = "0";
+
+          targetLine.appendChild(leftSpan);
+          targetLine.appendChild(speakLabel);
+          item.appendChild(targetLine);
+
+          if (state.showTranslation && s.deTxt) {
+            const deLine = document.createElement("div");
+            deLine.className = "sentence-de";
+            deLine.textContent = s.deTxt;
+            item.appendChild(deLine);
+          }
+
+          item.addEventListener("click", () => {
+            speakText(s.plTxt || "", langCode, item);
+          });
+
+          container.appendChild(item);
+
+          if (Array.isArray(s.vocab)) {
+            for (const v of s.vocab) {
+              vocabItems.push(v);
+            }
+          }
+        }
+
+        renderLessonVocab(vocabItems, lesson.langEntry);
+        renderGrammarCoach();
+        renderConjugator();
+        renderPolishModule();
+        updateClozeView();
+      }
+
+      function renderLessonVocab(items, langEntry) {
+        const list = $("lessonVocabList");
+        list.innerHTML = "";
+        if (items.length === 0) {
+          list.innerHTML = `<span class="muted-meta">Keine markierten Schlüsselvokabeln in dieser Lektion.</span>`;
+          return;
+        }
+        for (const v of items) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn";
+          btn.textContent = `+ ${v.word} (${v.translation})`;
+          btn.addEventListener("click", () => {
+            addVocabItem(v.word, v.translation, langEntry, v.note || "");
+          });
+          list.appendChild(btn);
+        }
+      }
+
+      function renderGrammarCoach() {
+        const gc = state.lesson.grammarCoach || {};
+        const { code: langCode } = parseLangEntry(state.lesson.langEntry);
+
+        $("grammarTopic").textContent = gc.topic || "Grammatik-Hinweis";
+        $("grammarExplanation").textContent = gc.explanation || "";
+
+        const tbody = $("grammarTableBody");
+        tbody.innerHTML = "";
+        for (const row of gc.tableRows || []) {
+          const tr = document.createElement("tr");
+          tr.className = "clickable-row";
+          tr.innerHTML = `<td><strong>${escapeHtml(row.form)}</strong></td><td>${escapeHtml(row.usage)}</td><td>${escapeHtml(row.example)}</td>`;
+          tr.addEventListener("click", () => speakText(row.example, langCode));
+          tbody.appendChild(tr);
+        }
+
+        const pitList = $("grammarPitfalls");
+        pitList.innerHTML = "";
+        for (const p of gc.pitfalls || []) {
+          const li = document.createElement("li");
+          li.textContent = p;
+          pitList.appendChild(li);
+        }
+
+        const exWrap = $("grammarExamples");
+        exWrap.innerHTML = "";
+        for (const ex of gc.examples || []) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-sm";
+          btn.style.justifyContent = "space-between";
+          btn.style.width = "100%";
+          btn.style.textAlign = "left";
+          btn.style.whiteSpace = "normal";
+          btn.innerHTML = `<span><strong>${escapeHtml(ex.target)}</strong> — ${escapeHtml(ex.de)}</span><span class="muted-meta">Hören</span>`;
+          btn.addEventListener("click", () => speakText(ex.target, langCode));
+          exWrap.appendChild(btn);
+        }
+
+        const drillWrap = $("grammarDrills");
+        drillWrap.innerHTML = "";
+        (gc.drills || []).slice(0, 2).forEach((drill, idx) => {
+          const box = document.createElement("div");
+          box.className = "callout";
+          box.innerHTML = `
+            <div style="font-weight: 500; margin-bottom: 0.4rem;">Drill ${idx + 1}: ${escapeHtml(drill.prompt)}</div>
+            <div class="flex-row">
+              <input type="text" class="drill-input" placeholder="Antwort..." style="flex: 1;" />
+              <button type="button" class="btn-sm drill-check">Prüfen</button>
+              <button type="button" class="btn-sm drill-hint-btn">Tipp</button>
+            </div>
+            <div class="muted-meta drill-msg" style="margin-top: 0.35rem;"></div>
+          `;
+          const inp = box.querySelector(".drill-input");
+          const msg = box.querySelector(".drill-msg");
+          box.querySelector(".drill-check").addEventListener("click", () => {
+            const val = inp.value.trim().toLowerCase();
+            const sol = String(drill.solution || "").trim().toLowerCase();
+            if (val === sol) {
+              msg.textContent = `Richtig! Lösung: ${drill.solution}`;
+              msg.style.color = "var(--success)";
+            } else {
+              msg.textContent = `Nicht ganz. Erwartet: ${drill.solution}`;
+              msg.style.color = "var(--danger)";
+            }
+          });
+          box.querySelector(".drill-hint-btn").addEventListener("click", () => {
+            msg.textContent = `Tipp: ${drill.hint || "Auf den Fall bzw. die Zeit achten."}`;
+            msg.style.color = "var(--text-secondary)";
+          });
+          drillWrap.appendChild(box);
+        });
+      }
+
+      function renderConjugator() {
+        const vc = state.lesson.verbConjugator || DEMO_LESSON.verbConjugator;
+        const { code: langCode } = parseLangEntry(state.lesson.langEntry);
+
+        $("conjInfinitive").textContent = vc.infinitive || "—";
+        $("conjTranslation").textContent = vc.translation ? ` — ${vc.translation}` : "";
+
+        const rows = vc[state.activeTense] || [];
+        const tbody = $("conjTableBody");
+        tbody.innerHTML = "";
+        for (const r of rows) {
+          const tr = document.createElement("tr");
+          tr.className = "clickable-row";
+          tr.innerHTML = `<td class="muted-meta">${escapeHtml(r.person)}</td><td><strong>${escapeHtml(r.form)}</strong></td><td>${escapeHtml(r.de)}</td>`;
+          tr.addEventListener("click", () => speakText(`${r.person} ${r.form}`, langCode));
+          tbody.appendChild(tr);
+        }
+      }
+
+      /* === LOKALER LÜCKENTEXT-GENERATOR (0 TOKENS) === */
+      function buildClozeData() {
+        const sentences = state.lesson.sentences || [];
+        const maskedWords = [];
+        const items = sentences.map((s) => {
+          const tokens = String(s.plTxt || "").split(/\s+/);
+          const eligible = tokens
+            .map((tok, i) => ({ tok, clean: tok.replace(/[.,!?;:„"()]/g, ""), i }))
+            .filter((x) => x.clean.length >= 4);
+
+          if (eligible.length === 0) {
+            return { tokens, targetIdx: -1, solution: "" };
+          }
+          const pick = eligible.at(Math.floor(Math.random() * eligible.length));
+          maskedWords.push(pick.clean);
+          return { tokens, targetIdx: pick.i, solution: pick.clean };
+        });
+
+        state.clozeItems = items;
+        const shuffled = [...maskedWords].sort(() => Math.random() - 0.5);
+        $("clozeWordBank").textContent = `Wortbank: ${shuffled.join(" · ")}`;
+
+        const wrap = $("clozeSentences");
+        wrap.innerHTML = "";
+        const { code: langCode } = parseLangEntry(state.lesson.langEntry);
+
+        items.forEach((item, sIdx) => {
+          const row = document.createElement("div");
+          row.style.display = "flex";
+          row.style.flexWrap = "wrap";
+          row.style.alignItems = "center";
+          row.style.gap = "0.3rem";
+
+          item.tokens.forEach((tok, tIdx) => {
+            if (tIdx === item.targetIdx) {
+              const punct = tok.match(/[.,!?;:]+$/)?.at(0) || "";
+              const input = document.createElement("input");
+              input.type = "text";
+              input.className = "cloze-input";
+              input.setAttribute("data-cloze-idx", String(sIdx));
+              input.setAttribute("aria-label", `Lücke ${sIdx + 1}`);
+              row.appendChild(input);
+              if (punct) {
+                row.appendChild(document.createTextNode(punct));
+              }
+            } else {
+              row.appendChild(document.createTextNode(tok + " "));
+            }
+          });
+
+          const hearBtn = document.createElement("button");
+          hearBtn.type = "button";
+          hearBtn.className = "btn-sm";
+          hearBtn.textContent = "Hören";
+          hearBtn.addEventListener("click", () => {
+            speakText(sentences.at(sIdx)?.plTxt || "", langCode);
+          });
+          row.appendChild(hearBtn);
+          wrap.appendChild(row);
+        });
+        $("clozeScore").textContent = "";
+      }
+
+      function updateClozeView() {
+        const box = $("clozeContainer");
+        if (state.clozeActive) {
+          box.classList.remove("hidden");
+          buildClozeData();
+          $("toggleClozeBtn").textContent = "Lückentext schließen";
+        } else {
+          box.classList.add("hidden");
+          $("toggleClozeBtn").textContent = "Lückentext (0 Tokens)";
+        }
+      }
+
+      function checkClozeAnswers() {
+        let correct = 0;
+        let total = 0;
+        for (const input of document.querySelectorAll("#clozeSentences .cloze-input")) {
+          const idx = Number(input.getAttribute("data-cloze-idx"));
+          const expected = (state.clozeItems.at(idx)?.solution || "").toLowerCase();
+          if (!expected) continue;
+          total += 1;
+          input.classList.remove("correct", "wrong");
+          if (input.value.trim().toLowerCase() === expected) {
+            input.classList.add("correct");
+            correct += 1;
+          } else {
+            input.classList.add("wrong");
+          }
+        }
+        $("clozeScore").textContent = `Ergebnis: ${correct} von ${total} Lücken korrekt.`;
+      }
+
+      function revealClozeAnswers() {
+        for (const input of document.querySelectorAll("#clozeSentences .cloze-input")) {
+          const idx = Number(input.getAttribute("data-cloze-idx"));
+          const expected = state.clozeItems.at(idx)?.solution || "";
+          input.value = expected;
+          input.classList.remove("wrong");
+          input.classList.add("correct");
+        }
+      }
+
+      /* === POLNISCH-SPEZIALMODUL === */
+      function renderPolishLegend() {
+        const grid = $("polishCaseLegend");
+        grid.innerHTML = "";
+        for (const c of POLISH_CASES) {
+          const box = document.createElement("div");
+          box.className = "case-box";
+          box.innerHTML = `
+            <div style="font-weight: 600; font-size: 0.875rem;">
+              <span class="case-dot" style="background: ${c.color};"></span>${c.num}. ${c.name} (${c.de})
+            </div>
+            <div class="muted-meta" style="margin-top: 0.2rem;">${c.questions}</div>
+            <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.25rem;">${c.triggers}</div>
+          `;
+          grid.appendChild(box);
+        }
+      }
+
+      function renderPolishModule() {
+        const ps = state.lesson.polishSpecial;
+        const analysisEl = $("polishCaseAnalysis");
+        analysisEl.innerHTML = "";
+
+        const cases = ps?.caseAnalysis || DEMO_LESSON.polishSpecial.caseAnalysis;
+        for (const item of cases) {
+          const caseMeta = POLISH_CASES.find((c) => c.num === item.caseIndex) || POLISH_CASES.at(0);
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "btn-sm";
+          row.style.width = "100%";
+          row.style.justifyContent = "space-between";
+          row.style.whiteSpace = "normal";
+          row.style.textAlign = "left";
+          row.innerHTML = `
+            <span>
+              <span class="case-dot" style="background: ${caseMeta.color};"></span>
+              <strong>${escapeHtml(item.phrase)}</strong>
+              <span class="muted-meta">· ${escapeHtml(item.caseName)}</span>
+            </span>
+            <span class="muted-meta">${escapeHtml(item.explanation)}</span>
+          `;
+          row.addEventListener("click", () => speakText(item.phrase, "pl-PL"));
+          analysisEl.appendChild(row);
+        }
+
+        const aspectBody = $("polishAspectBody");
+        aspectBody.innerHTML = "";
+        const mergedAspects = [
+          ...(ps?.aspectPairs || []),
+          ...BASE_POLISH_ASPECTS
+        ];
+
+        for (const pair of mergedAspects) {
+          const tr = document.createElement("tr");
+          const tdDe = document.createElement("td");
+          tdDe.textContent = pair.meaningDe;
+
+          const tdImp = document.createElement("td");
+          tdImp.style.cursor = "pointer";
+          tdImp.innerHTML = `<strong>${escapeHtml(pair.imperfective)}</strong>`;
+          tdImp.addEventListener("click", () => speakText(pair.imperfective, "pl-PL"));
+
+          const tdPerf = document.createElement("td");
+          tdPerf.style.cursor = "pointer";
+          tdPerf.innerHTML = `<strong>${escapeHtml(pair.perfective)}</strong>`;
+          tdPerf.addEventListener("click", () => speakText(pair.perfective, "pl-PL"));
+
+          const tdEx = document.createElement("td");
+          tdEx.style.cursor = "pointer";
+          tdEx.textContent = `${pair.exampleImp} / ${pair.examplePerf}`;
+          tdEx.addEventListener("click", () => speakText(`${pair.exampleImp} ${pair.examplePerf}`, "pl-PL"));
+
+          tr.append(tdDe, tdImp, tdPerf, tdEx);
+          aspectBody.appendChild(tr);
+        }
+      }
+
+      function renderPolishCaseDrill() {
+        const d = POLISH_CASE_DRILLS.at(state.polishDrillIdx % POLISH_CASE_DRILLS.length);
+        $("caseDrillCaseLabel").textContent = d.caseLabel;
+        $("caseDrillPrompt").textContent = d.prompt;
+        $("caseDrillInput").value = "";
+        $("caseDrillFeedback").textContent = `Tipp: ${d.hint}`;
+        $("caseDrillFeedback").style.color = "var(--text-muted)";
+      }
+
+      /* === MERKLISTE, KARTEIKARTEN & ANKI-SYNC === */
+      function loadVocab() {
+        const saved = loadFromStorage(STORAGE_KEYS.vocab, null);
+        if (Array.isArray(saved) && saved.length > 0) {
+          state.vocab = saved;
+        } else {
+          state.vocab = [
+            { id: "v1", target: "zamówienie", de: "die Bestellung", langEntry: "Polnisch|pl-PL", note: "Biernik", mastery: 0 },
+            { id: "v2", target: "bez cukru", de: "ohne Zucker", langEntry: "Polnisch|pl-PL", note: "Dopełniacz", mastery: 0 },
+            { id: "v3", target: "Asante sana", de: "Vielen Dank", langEntry: "Swahili|sw-TZ", note: "Höflichkeit", mastery: 0 }
+          ];
+          saveToStorage(STORAGE_KEYS.vocab, state.vocab);
+        }
+        renderVocab();
+        renderFlashcard();
+      }
+
+      function addVocabItem(target, de, langEntry, note = "") {
+        const cleanTarget = String(target || "").trim();
+        const cleanDe = String(de || "").trim();
+        if (!cleanTarget || !cleanDe) {
+          showToast("Bitte Fremdsprache und deutsche Übersetzung ausfüllen.");
+          return;
+        }
+        const exists = state.vocab.some(
+          (v) => v.target.toLowerCase() === cleanTarget.toLowerCase() && v.langEntry === langEntry
+        );
+        if (exists) {
+          showToast(`"${cleanTarget}" ist bereits in der Merkliste.`);
+          return;
+        }
+        state.vocab.unshift({
+          id: `v_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          target: cleanTarget,
+          de: cleanDe,
+          langEntry,
+          note: String(note || "").trim(),
+          mastery: 0
+        });
+        saveToStorage(STORAGE_KEYS.vocab, state.vocab);
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+        renderVocab();
+        renderFlashcard();
+        showToast(`"${cleanTarget}" zur Merkliste hinzugefügt.`);
+      }
+
+      function getFilteredVocab() {
+        const filterLang = $("vocabFilterLang").value;
+        const search = $("vocabSearchInput").value.trim().toLowerCase();
+        return state.vocab.filter((v) => {
+          const matchLang = filterLang === "ALL" || v.langEntry === filterLang;
+          const matchText = !search ||
+            v.target.toLowerCase().includes(search) ||
+            v.de.toLowerCase().includes(search) ||
+            (v.note || "").toLowerCase().includes(search);
+          return matchLang && matchText;
+        });
+      }
+
+      function renderVocab() {
+        const filtered = getFilteredVocab();
+        $("vocabSummaryMeta").textContent = `${state.vocab.length} gespeicherte Vokabeln · Tab-CSV Export & Import`;
+        $("vocabShownCount").textContent = `${filtered.length} Einträge`;
+
+        const tbody = $("vocabTableBody");
+        tbody.innerHTML = "";
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="muted-meta">Keine passenden Vokabeln gefunden.</td></tr>`;
+          return;
+        }
+
+        for (const item of filtered) {
+          const { name: langName, code: langCode } = parseLangEntry(item.langEntry);
+          const tr = document.createElement("tr");
+
+          const tdTarget = document.createElement("td");
+          tdTarget.style.cursor = "pointer";
+          tdTarget.innerHTML = `<strong>${escapeHtml(item.target)}</strong>`;
+          tdTarget.addEventListener("click", () => speakText(item.target, langCode));
+
+          const tdDe = document.createElement("td");
+          tdDe.textContent = item.de;
+
+          const tdMeta = document.createElement("td");
+          tdMeta.className = "muted-meta";
+          tdMeta.textContent = item.note ? `${langName} · ${item.note}` : langName;
+
+          const tdAct = document.createElement("td");
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-sm btn-danger";
+          delBtn.textContent = "Löschen";
+          delBtn.addEventListener("click", () => {
+            state.vocab = state.vocab.filter((v) => v.id !== item.id);
+            saveToStorage(STORAGE_KEYS.vocab, state.vocab);
+            renderVocab();
+            renderFlashcard();
+          });
+          tdAct.appendChild(delBtn);
+
+          tr.append(tdTarget, tdDe, tdMeta, tdAct);
+          tbody.appendChild(tr);
+        }
+      }
+
+      function renderFlashcard() {
+        const list = getFilteredVocab();
+        if (list.length === 0) {
+          $("flashcardCounter").textContent = "0 / 0";
+          $("flashcardLang").textContent = "Merkliste leer";
+          $("flashcardMain").textContent = "—";
+          $("flashcardHint").textContent = "Vokabeln hinzufügen oder aus einer Lektion übernehmen";
+          return;
+        }
+        if (state.fcIndex >= list.length) state.fcIndex = 0;
+        if (state.fcIndex < 0) state.fcIndex = list.length - 1;
+
+        const card = list.at(state.fcIndex);
+        const { name: langName } = parseLangEntry(card.langEntry);
+        $("flashcardCounter").textContent = `${state.fcIndex + 1} / ${list.length}`;
+        $("flashcardLang").textContent = `${langName}${card.note ? " · " + card.note : ""} · Gewusst: ${card.mastery || 0}×`;
+        $("flashcardMain").textContent = state.fcFlipped ? card.de : card.target;
+        $("flashcardHint").textContent = state.fcFlipped
+          ? "Rückseite (Deutsch) · Klicken für Vorderseite"
+          : "Vorderseite (Zielsprache) · Klicken zum Umdrehen";
+      }
+
+      function exportAnkiTabCsv() {
+        if (state.vocab.length === 0) {
+          showToast("Merkliste ist leer.");
+          return;
+        }
+        const lines = [
+          "#separator:tab",
+          "#html:true"
+        ];
+        for (const v of state.vocab) {
+          const { name: langName } = parseLangEntry(v.langEntry);
+          const cleanFront = v.target.replace(/\t|\n/g, " ");
+          const cleanBack = v.de.replace(/\t|\n/g, " ");
+          const extra = v.note ? `${langName} — ${v.note}` : langName;
+          lines.push(`${cleanFront}\t${cleanBack}<br><small>${extra.replace(/\t|\n/g, " ")}</small>`);
+        }
+        const blob = new Blob([lines.join("\n")], { type: "text/tab-separated-values;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "polyglot_anki_export.txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Anki Tab-CSV exportiert.");
+      }
+
+      function importAnkiText(rawText) {
+        const lines = String(rawText || "").split(/\r?\n/);
+        let sep = "\t";
+        let imported = 0;
+        const currentEntry = $("langSelect").value;
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          if (trimmed.startsWith("#separator:")) {
+            const val = trimmed.split(":").at(1)?.trim().toLowerCase();
+            if (val === "semicolon" || val === ";") sep = ";";
+            else if (val === "comma" || val === ",") sep = ",";
+            else sep = "\t";
+            continue;
+          }
+          if (trimmed.startsWith("#")) continue;
+
+          const cols = trimmed.split(sep);
+          if (cols.length < 2) continue;
+
+          const stripTags = (s) => {
+            const tmp = document.createElement("div");
+            tmp.innerHTML = s;
+            return (tmp.textContent || "").trim();
+          };
+          const front = stripTags(cols.at(0));
+          const back = stripTags(cols.at(1));
+          const note = cols.at(2) ? stripTags(cols.at(2)) : "Anki-Import";
+
+          if (front && back) {
+            const dup = state.vocab.some((v) => v.target.toLowerCase() === front.toLowerCase());
+            if (!dup) {
+              state.vocab.unshift({
+                id: `v_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                target: front,
+                de: back,
+                langEntry: currentEntry,
+                note,
+                mastery: 0
+              });
+              imported += 1;
+            }
+          }
+        }
+
+        if (imported > 0) {
+          saveToStorage(STORAGE_KEYS.vocab, state.vocab);
+          renderVocab();
+          renderFlashcard();
+          showToast(`${imported} neue Vokabeln aus Anki-Format importiert.`);
+        } else {
+          showToast("Keine neuen Vokabeln erkannt (Format: Vorderseite [TAB] Rückseite).");
+        }
+      }
+
+      /* === OFFLINE-ZAHLEN-, ZEIT- & PREIS-TRAINER (0 TOKENS, ALLE 8 SPRACHEN) === */
+      function numToPolish(n) {
+        if (n === 0) return "zero";
+        const units = ["", "jeden", "dwa", "trzy", "cztery", "pięć", "sześć", "siedem", "osiem", "dziewięć"];
+        const teens = ["dziesięć", "jedenaście", "dwanaście", "trzynaście", "czternaście", "piętnaście", "szesnaście", "siedemnaście", "osiemnaście", "dziewiętnaście"];
+        const tens = ["", "", "dwadzieścia", "trzydzieści", "czterdzieści", "pięćdziesiąt", "sześćdziesiąt", "siedemdziesiąt", "osiemdziesiąt", "dziewięćdziesiąt"];
+        const hundreds = ["", "sto", "dwieście", "trzysta", "czterysta", "pięćset", "sześćset", "siedemset", "osiemset", "dziewięćset"];
+
+        const parts = [];
+        const th = Math.floor(n / 1000);
+        const rem = n % 1000;
+        if (th > 0) {
+          if (th === 1) parts.push("tysiąc");
+          else if (th >= 2 && th <= 4) parts.push(`${units.at(th)} tysiące`);
+          else parts.push(`${units.at(th)} tysięcy`);
+        }
+        const h = Math.floor(rem / 100);
+        const t = Math.floor((rem % 100) / 10);
+        const u = rem % 10;
+        if (h > 0) parts.push(hundreds.at(h));
+        if (t === 1) {
+          parts.push(teens.at(u));
+        } else {
+          if (t > 1) parts.push(tens.at(t));
+          if (u > 0) parts.push(units.at(u));
+        }
+        return parts.join(" ");
+      }
+
+      function numToEnglish(n) {
+        if (n === 0) return "zero";
+        const u = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+        const t10 = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+        const t = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+        const below1000 = (x) => {
+          const out = [];
+          const h = Math.floor(x / 100);
+          const r = x % 100;
+          if (h > 0) out.push(`${u.at(h)} hundred`);
+          if (r >= 10 && r < 20) out.push(t10.at(r - 10));
+          else {
+            const ten = Math.floor(r / 10);
+            const one = r % 10;
+            if (ten > 1 && one > 0) out.push(`${t.at(ten)}-${u.at(one)}`);
+            else if (ten > 1) out.push(t.at(ten));
+            else if (one > 0) out.push(u.at(one));
+          }
+          return out.join(" ");
+        };
+        const th = Math.floor(n / 1000);
+        const rem = n % 1000;
+        const parts = [];
+        if (th > 0) parts.push(`${u.at(th)} thousand`);
+        if (rem > 0) parts.push(below1000(rem));
+        return parts.join(" ");
+      }
+
+      function numToSwahili(n) {
+        if (n === 0) return "sifuri";
+        const u = ["", "moja", "mbili", "tatu", "nne", "tano", "sita", "saba", "nane", "tisa"];
+        const t = ["", "kumi", "ishirini", "thelathini", "arobaini", "hamsini", "sitini", "sabini", "themanini", "tisini"];
+        const parts = [];
+        const th = Math.floor(n / 1000);
+        const h = Math.floor((n % 1000) / 100);
+        const ten = Math.floor((n % 100) / 10);
+        const one = n % 10;
+        if (th > 0) parts.push(`elfu ${u.at(th)}`);
+        if (h > 0) parts.push(`mia ${u.at(h)}`);
+        if (ten > 0 && one > 0) parts.push(`${t.at(ten)} na ${u.at(one)}`);
+        else if (ten > 0) parts.push(t.at(ten));
+        else if (one > 0) parts.push(u.at(one));
+        return parts.join(" ");
+      }
+
+      function numToItalian(n) {
+        if (n === 0) return "zero";
+        const u = ["", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"];
+        const t10 = ["dieci", "undici", "dodici", "tredici", "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove"];
+        const t = ["", "", "venti", "trenta", "quaranta", "cinquanta", "sessanta", "settanta", "ottanta", "novanta"];
+        const parts = [];
+        const th = Math.floor(n / 1000);
+        const h = Math.floor((n % 1000) / 100);
+        const r = n % 100;
+        if (th === 1) parts.push("mille");
+        else if (th > 1) parts.push(`${u.at(th)}mila`);
+        if (h === 1) parts.push("cento");
+        else if (h > 1) parts.push(`${u.at(h)}cento`);
+        if (r >= 10 && r < 20) parts.push(t10.at(r - 10));
+        else {
+          const ten = Math.floor(r / 10);
+          const one = r % 10;
+          if (ten > 1) {
+            let base = t.at(ten);
+            if (one === 1 || one === 8) base = base.slice(0, -1);
+            parts.push(`${base}${u.at(one)}`);
+          } else if (one > 0) {
+            parts.push(u.at(one));
+          }
+        }
+        return parts.join("");
+      }
+
+      function numToSpanish(n) {
+        if (n === 0) return "cero";
+        const u = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"];
+        const t10 = ["diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve"];
+        const t20 = ["veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
+        const t = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
+        const h = ["", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos"];
+        const parts = [];
+        const th = Math.floor(n / 1000);
+        const rem = n % 1000;
+        if (th === 1) parts.push("mil");
+        else if (th > 1) parts.push(`${u.at(th)} mil`);
+        if (rem === 100) {
+          parts.push("cien");
+        } else {
+          const hun = Math.floor(rem / 100);
+          const r = rem % 100;
+          if (hun > 0) parts.push(h.at(hun));
+          if (r >= 10 && r < 20) parts.push(t10.at(r - 10));
+          else if (r >= 20 && r < 30) parts.push(t20.at(r - 20));
+          else {
+            const ten = Math.floor(r / 10);
+            const one = r % 10;
+            if (ten >= 3 && one > 0) parts.push(`${t.at(ten)} y ${u.at(one)}`);
+            else if (ten >= 3) parts.push(t.at(ten));
+            else if (one > 0) parts.push(u.at(one));
+          }
+        }
+        return parts.join(" ");
+      }
+
+      function numToFrench(n) {
+        if (n === 0) return "zéro";
+        const u = ["", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf"];
+        const t10 = ["dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
+        const below100 = (x) => {
+          if (x < 10) return u.at(x);
+          if (x < 20) return t10.at(x - 10);
+          const t = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante"];
+          if (x < 70) {
+            const ten = Math.floor(x / 10);
+            const one = x % 10;
+            if (one === 0) return t.at(ten);
+            if (one === 1) return `${t.at(ten)} et un`;
+            return `${t.at(ten)}-${u.at(one)}`;
+          }
+          if (x < 80) {
+            return x === 71 ? "soixante et onze" : `soixante-${t10.at(x - 70)}`;
+          }
+          if (x === 80) return "quatre-vingts";
+          if (x < 90) return `quatre-vingt-${u.at(x - 80)}`;
+          return `quatre-vingt-${t10.at(x - 90)}`;
+        };
+        const parts = [];
+        const th = Math.floor(n / 1000);
+        const rem = n % 1000;
+        if (th === 1) parts.push("mille");
+        else if (th > 1) parts.push(`${u.at(th)} mille`);
+        const hun = Math.floor(rem / 100);
+        const r = rem % 100;
+        if (hun === 1) parts.push("cent");
+        else if (hun > 1) parts.push(`${u.at(hun)} cent${r === 0 ? "s" : ""}`);
+        if (r > 0) parts.push(below100(r));
+        return parts.join(" ");
+      }
+
+      function numToRomanian(n) {
+        if (n === 0) return "zero";
+        const u = ["", "unu", "doi", "trei", "patru", "cinci", "șase", "șapte", "opt", "nouă"];
+        const uFem = ["", "o", "două", "trei", "patru", "cinci", "șase", "șapte", "opt", "nouă"];
+        const t10 = ["zece", "unsprezece", "doisprezece", "treisprezece", "paisprezece", "cincisprezece", "șaisprezece", "șaptesprezece", "optsprezece", "nouăsprezece"];
+        const parts = [];
+        const th = Math.floor(n / 1000);
+        const h = Math.floor((n % 1000) / 100);
+        const r = n % 100;
+        if (th === 1) parts.push("o mie");
+        else if (th > 1) parts.push(`${uFem.at(th)} mii`);
+        if (h === 1) parts.push("o sută");
+        else if (h > 1) parts.push(`${uFem.at(h)} sute`);
+        if (r >= 10 && r < 20) parts.push(t10.at(r - 10));
+        else {
+          const ten = Math.floor(r / 10);
+          const one = r % 10;
+          if (ten >= 2) {
+            const tenWord = ten === 2 ? "douăzeci" : `${uFem.at(ten)}zeci`;
+            parts.push(one > 0 ? `${tenWord} și ${u.at(one)}` : tenWord);
+          } else if (one > 0) {
+            parts.push(u.at(one));
+          }
+        }
+        return parts.join(" ");
+      }
+
+      function convertNumberByLang(n, langCode) {
+        const clamped = Math.max(0, Math.min(9999, Math.floor(Number(n) || 0)));
+        switch (langCode) {
+          case "pl-PL": return numToPolish(clamped);
+          case "en-GB":
+          case "en-US": return numToEnglish(clamped);
+          case "sw-TZ": return numToSwahili(clamped);
+          case "it-IT": return numToItalian(clamped);
+          case "ro-RO": return numToRomanian(clamped);
+          case "es-ES": return numToSpanish(clamped);
+          case "fr-FR": return numToFrench(clamped);
+          default: return String(clamped);
+        }
+      }
+
+      function formatTimeByLang(hour, minute, langCode) {
+        const hh = String(hour).padStart(2, "0");
+        const mm = String(minute).padStart(2, "0");
+        const deLabel = `${hh}:${mm} Uhr`;
+
+        if (langCode === "pl-PL") {
+          const ordFem = [
+            "dwunasta", "pierwsza", "druga", "trzecia", "czwarta", "piąta",
+            "szósta", "siódma", "ósma", "dziewiąta", "dziesiąta", "jedenasta", "dwunasta"
+          ];
+          const ordGen = [
+            "dwunastej", "pierwszej", "drugiej", "trzeciej", "czwartej", "piątej",
+            "szóstej", "siódmej", "ósmej", "dziewiątej", "dziesiątej", "jedenastej", "dwunastej"
+          ];
+          const h12 = hour % 12;
+          const nextH12 = (h12 + 1) % 12;
+          const formal = `Jest godzina ${ordFem.at(h12)} ${minute === 0 ? "" : numToPolish(minute)}`.trim();
+
+          let colloquial = formal;
+          if (minute === 0) colloquial = `${ordFem.at(h12)} równo`;
+          else if (minute === 30) colloquial = `wpół do ${ordGen.at(nextH12)}`;
+          else if (minute < 30) colloquial = `${numToPolish(minute)} po ${ordGen.at(h12)}`;
+          else colloquial = `za ${numToPolish(60 - minute)} ${ordFem.at(nextH12)}`;
+
+          return {
+            de: deLabel,
+            target: formal,
+            extra: `Umgangssprache: ${colloquial}`,
+            answerKey: `${hh}:${mm}`
+          };
+        }
+
+        if (langCode === "en-GB" || langCode === "en-US") {
+          const h12 = hour % 12 === 0 ? 12 : hour % 12;
+          const nextH = (h12 % 12) + 1;
+          let spoken = `${numToEnglish(h12)} o'clock`;
+          if (minute === 15) spoken = `quarter past ${numToEnglish(h12)}`;
+          else if (minute === 30) spoken = `half past ${numToEnglish(h12)}`;
+          else if (minute === 45) spoken = `quarter to ${numToEnglish(nextH)}`;
+          else if (minute > 0) spoken = `${numToEnglish(hour)} ${minute < 10 ? "oh " : ""}${numToEnglish(minute)}`;
+          return { de: deLabel, target: spoken, extra: `24h: ${hh}:${mm}`, answerKey: `${hh}:${mm}` };
+        }
+
+        const spoken = `${convertNumberByLang(hour, langCode)} : ${minute === 0 ? "00" : convertNumberByLang(minute, langCode)}`;
+        return { de: deLabel, target: spoken, extra: `Ziffern: ${hh}:${mm}`, answerKey: `${hh}:${mm}` };
+      }
+
+      function formatDateByLang(day, month, langCode) {
+        const deMonths = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+        const deLabel = `${day}. ${deMonths.at(month - 1)}`;
+
+        if (langCode === "pl-PL") {
+          const plDaysGen = [
+            "", "pierwszego", "drugiego", "trzeciego", "czwartego", "piątego", "szóstego", "siódmego", "ósmego", "dziewiątego", "dziesiątego",
+            "jedenastego", "dwunastego", "trzynastego", "czternastego", "piętnastego", "szesnastego", "siedemnastego", "osiemnastego", "dziewiętnastego", "dwudziestego",
+            "dwudziestego pierwszego", "dwudziestego drugiego", "dwudziestego trzeciego", "dwudziestego czwartego", "dwudziestego piątego", "dwudziestego szóstego", "dwudziestego siódmego", "dwudziestego ósmego", "dwudziestego dziewiątego", "trzydziestego",
+            "trzydziestego pierwszego"
+          ];
+          const plMonthsGen = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+          return {
+            de: deLabel,
+            target: `${plDaysGen.at(day)} ${plMonthsGen.at(month - 1)}`,
+            extra: "Polnischer Genitiv für Datumsangaben",
+            answerKey: `${String(day).padStart(2, "0")}.${String(month).padStart(2, "0")}`
+          };
+        }
+
+        const monthsByLang = {
+          "en-GB": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+          "en-US": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+          "sw-TZ": ["Januari", "Februari", "Machi", "Aprili", "Mei", "Juni", "Julai", "Agosti", "Septemba", "Oktoba", "Novemba", "Desemba"],
+          "it-IT": ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+          "ro-RO": ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"],
+          "es-ES": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+          "fr-FR": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+        };
+        const mName = (monthsByLang[langCode] || deMonths).at(month - 1);
+        const dayWord = convertNumberByLang(day, langCode);
+        const target = langCode === "es-ES" ? `${dayWord} de ${mName}` : `${dayWord} ${mName}`;
+        return {
+          de: deLabel,
+          target,
+          extra: `Kurzform: ${day}.${month}.`,
+          answerKey: `${String(day).padStart(2, "0")}.${String(month).padStart(2, "0")}`
+        };
+      }
+
+      function formatPriceByLang(major, minor, langCode) {
+        const mPad = String(minor).padStart(2, "0");
+        if (langCode === "pl-PL") {
+          const zlotyForm = (x) => {
+            if (x === 1) return "złoty";
+            const mod10 = x % 10;
+            const mod100 = x % 100;
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "złote";
+            return "złotych";
+          };
+          const groszForm = (x) => {
+            if (x === 1) return "grosz";
+            const mod10 = x % 10;
+            const mod100 = x % 100;
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "grosze";
+            return "groszy";
+          };
+          const target = minor > 0
+            ? `${numToPolish(major)} ${zlotyForm(major)} ${numToPolish(minor)} ${groszForm(minor)}`
+            : `${numToPolish(major)} ${zlotyForm(major)}`;
+          return {
+            de: `${major},${mPad} PLN (Złoty)`,
+            target,
+            extra: "Polnische Währungsdeklination",
+            answerKey: `${major},${mPad}`
+          };
+        }
+        const currMap = {
+          "en-GB": { maj: "pounds", min: "pence", sym: "GBP" },
+          "en-US": { maj: "dollars", min: "cents", sym: "USD" },
+          "sw-TZ": { maj: "shilingi", min: "senti", sym: "TZS" },
+          "it-IT": { maj: "euro", min: "centesimi", sym: "EUR" },
+          "ro-RO": { maj: "lei", min: "bani", sym: "RON" },
+          "es-ES": { maj: "euros", min: "céntimos", sym: "EUR" },
+          "fr-FR": { maj: "euros", min: "centimes", sym: "EUR" }
+        };
+        const c = currMap[langCode] || { maj: "euro", min: "cents", sym: "EUR" };
+        const target = minor > 0
+          ? `${convertNumberByLang(major, langCode)} ${c.maj} ${convertNumberByLang(minor, langCode)} ${c.min}`
+          : `${convertNumberByLang(major, langCode)} ${c.maj}`;
+        return {
+          de: `${major},${mPad} ${c.sym}`,
+          target,
+          extra: `Währung: ${c.sym}`,
+          answerKey: `${major},${mPad}`
+        };
+      }
+
+      function computeNumberTrainer(speakAfter = false) {
+        const { code: langCode } = getCurrentLang();
+        let res;
+        if (state.numMode === "number") {
+          const val = Math.max(0, Math.min(9999, Number($("numCustomInput").value) || 0));
+          res = {
+            de: String(val),
+            target: convertNumberByLang(val, langCode),
+            extra: `Zahl (${langCode})`,
+            answerKey: String(val)
+          };
+        } else if (state.numMode === "time") {
+          const h = Math.max(0, Math.min(23, Number($("timeHourInput").value) || 0));
+          const m = Math.max(0, Math.min(59, Number($("timeMinuteInput").value) || 0));
+          res = formatTimeByLang(h, m, langCode);
+        } else if (state.numMode === "date") {
+          const d = Math.max(1, Math.min(31, Number($("dateDayInput").value) || 1));
+          const m = Math.max(1, Math.min(12, Number($("dateMonthInput").value) || 1));
+          res = formatDateByLang(d, m, langCode);
+        } else {
+          const maj = Math.max(0, Math.min(999, Number($("priceMajorInput").value) || 0));
+          const min = Math.max(0, Math.min(99, Number($("priceMinorInput").value) || 0));
+          res = formatPriceByLang(maj, min, langCode);
+        }
+
+        state.numCurrent = res;
+        if (!state.listenTestActive) {
+          $("numResultDe").textContent = res.de;
+          $("numResultTarget").textContent = res.target;
+          $("numResultExtra").textContent = res.extra;
+        }
+        if (speakAfter) {
+          speakText(res.target, langCode);
+        }
+      }
+
+      function randomizeNumberTrainer() {
+        if (state.numMode === "number") {
+          $("numCustomInput").value = String(Math.floor(Math.random() * 9999));
+        } else if (state.numMode === "time") {
+          $("timeHourInput").value = String(Math.floor(Math.random() * 24));
+          $("timeMinuteInput").value = String([0, 5, 10, 15, 20, 30, 40, 45, 50, 55].at(Math.floor(Math.random() * 10)));
+        } else if (state.numMode === "date") {
+          $("dateDayInput").value = String(1 + Math.floor(Math.random() * 28));
+          $("dateMonthInput").value = String(1 + Math.floor(Math.random() * 12));
+        } else {
+          $("priceMajorInput").value = String(1 + Math.floor(Math.random() * 180));
+          $("priceMinorInput").value = String([0, 10, 25, 50, 75, 90, 99].at(Math.floor(Math.random() * 7)));
+        }
+        computeNumberTrainer(true);
+      }
+
+      /* === LEKTIONS-ARCHIV & VERLAUF (MAX 50 EINTRÄGE) === */
+      function loadArchive() {
+        const saved = loadFromStorage(STORAGE_KEYS.archive, []);
+        state.archive = Array.isArray(saved) ? saved : [];
+        renderArchive();
+      }
+
+      function saveLessonToArchive(silent = false) {
+        const entry = {
+          id: `les_${Date.now()}`,
+          savedAt: new Date().toISOString(),
+          lesson: structuredClone(state.lesson)
+        };
+        state.archive.unshift(entry);
+        if (state.archive.length > 50) {
+          state.archive = state.archive.slice(0, 50);
+        }
+        saveToStorage(STORAGE_KEYS.archive, state.archive);
+        renderArchive();
+        if (!silent) {
+          showToast("Lektion im Verlauf gespeichert (0 Tokens).");
+        }
+      }
+
+      function renderArchive() {
+        const filterLang = $("archiveFilterLang").value;
+        const filtered = state.archive.filter((a) => filterLang === "ALL" || a.lesson.langEntry === filterLang);
+        $("archiveSummaryMeta").textContent = `${state.archive.length} von max. 50 gespeicherten Lektionen`;
+
+        const list = $("archiveList");
+        list.innerHTML = "";
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="muted-meta">Noch keine Lektionen in dieser Ansicht gespeichert.</div>`;
+          return;
+        }
+
+        for (const item of filtered) {
+          const les = item.lesson;
+          const { name: langName } = parseLangEntry(les.langEntry);
+          const dt = new Date(item.savedAt).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
+
+          const row = document.createElement("div");
+          row.className = "callout flex-between";
+          row.style.background = "var(--bg-canvas)";
+
+          const info = document.createElement("div");
+          info.innerHTML = `
+            <strong>${escapeHtml(les.title || les.topic)}</strong>
+            <div class="muted-meta">${escapeHtml(langName)} · ${escapeHtml(les.level)} · ${escapeHtml(les.mode)} · ${dt}</div>
+          `;
+
+          const actions = document.createElement("div");
+          actions.className = "flex-row";
+
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "btn-primary btn-sm";
+          loadBtn.textContent = "Laden (0 Tokens)";
+          loadBtn.addEventListener("click", () => {
+            state.lesson = structuredClone(les);
+            $("langSelect").value = les.langEntry;
+            $("levelSelect").value = les.level || "B1";
+            $("modeSelect").value = les.mode || "Lesetext";
+            $("topicInput").value = les.topic || "";
+            populateVoices();
+            renderLesson();
+            document.getElementById("lessonBox").scrollIntoView({ behavior: "smooth" });
+            showToast(`Lektion "${les.title}" wiederhergestellt.`);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-danger btn-sm";
+          delBtn.textContent = "Löschen";
+          delBtn.addEventListener("click", () => {
+            state.archive = state.archive.filter((a) => a.id !== item.id);
+            saveToStorage(STORAGE_KEYS.archive, state.archive);
+            renderArchive();
+          });
+
+          actions.append(loadBtn, delBtn);
+          row.append(info, actions);
+          list.appendChild(row);
+        }
+      }
+
+      /* === EVENT-BINDINGS === */
+      function bindEvents() {
+        $("themeToggleBtn").addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          applyTheme(cur);
+        });
+
+        for (const nav of document.querySelectorAll(".nav-link[data-open]")) {
+          nav.addEventListener("click", () => {
+            const targetId = nav.getAttribute("data-open");
+            const el = $(targetId);
+            if (el) el.open = true;
+          });
+        }
+
+        $("topGenerateBtn").addEventListener("click", generateLesson);
+        $("generateLessonBtn").addEventListener("click", generateLesson);
+
+        $("loadDemoBtn").addEventListener("click", () => {
+          state.lesson = structuredClone(DEMO_LESSON);
+          $("langSelect").value = DEMO_LESSON.langEntry;
+          $("levelSelect").value = DEMO_LESSON.level;
+          $("modeSelect").value = DEMO_LESSON.mode;
+          $("topicInput").value = DEMO_LESSON.topic;
+          populateVoices();
+          renderLesson();
+          showToast("Demo-Lektion geladen (0 Tokens).");
+        });
+
+        $("langSelect").addEventListener("change", () => {
+          populateVoices();
+          computeNumberTrainer(false);
+          const { code } = getCurrentLang();
+          if (code === "pl-PL") {
+            $("sec-polish").open = true;
+          }
+        });
+
+        for (const btn of document.querySelectorAll(".toggle-vis")) {
+          btn.addEventListener("click", () => {
+            const inp = $(btn.getAttribute("data-target"));
+            const isPwd = inp.type === "password";
+            inp.type = isPwd ? "text" : "password";
+            btn.textContent = isPwd ? "Verbergen" : "Zeigen";
+          });
+        }
+
+        $("rateRange").addEventListener("input", () => {
+          $("rateValue").textContent = `${Number($("rateRange").value).toFixed(2)}x`;
+          state.settings.rate = Number($("rateRange").value);
+        });
+
+        $("pitchRange").addEventListener("input", () => {
+          $("pitchValue").textContent = `${Number($("pitchRange").value).toFixed(2)}`;
+          state.settings.pitch = Number($("pitchRange").value);
+        });
+
+        $("saveSettingsBtn").addEventListener("click", saveSettingsFromUI);
+        $("fetchModelsBtn").addEventListener("click", fetchAvailableModels);
+        $("testConnectionsBtn").addEventListener("click", testConnections);
+        $("clearKeysBtn").addEventListener("click", () => {
+          state.settings.geminiKey = "";
+          state.settings.gcTtsKey = "";
+          state.settings.azureTtsKey = "";
+          $("geminiKeyInput").value = "";
+          $("gcTtsKeyInput").value = "";
+          $("azureTtsKeyInput").value = "";
+          saveToStorage(STORAGE_KEYS.settings, state.settings);
+          updateSettingsSummary();
+          setAmpel("ampelGemini", "warn", "Gemini API · Offline / Kein Key", "Key lokal entfernt");
+          setAmpel("ampelGoogle", "warn", "Google Cloud TTS · Offline / Kein Key", "Key lokal entfernt");
+          setAmpel("ampelAzure", "warn", "Microsoft Azure TTS · Offline / Kein Key", "Key lokal entfernt");
+          showToast("Alle API-Keys aus diesem Browser gelöscht.");
+        });
+
+        $("resetCostBtn").addEventListener("click", () => {
+          state.costs = { lastModel: "—", promptTokens: 0, outputTokens: 0, lastCost: 0, totalCost: 0 };
+          saveToStorage(STORAGE_KEYS.costs, state.costs);
+          renderCosts();
+        });
+
+        $("playAllBtn").addEventListener("click", playAllSentences);
+        $("pauseAudioBtn").addEventListener("click", togglePauseAudio);
+        $("stopAudioBtn").addEventListener("click", stopAllAudio);
+
+        $("toggleTranslationBtn").addEventListener("click", () => {
+          state.showTranslation = !state.showTranslation;
+          $("toggleTranslationBtn").textContent = state.showTranslation ? "Übersetzung ausblenden" : "Übersetzung einblenden";
+          renderLesson();
+        });
+
+        $("toggleClozeBtn").addEventListener("click", () => {
+          state.clozeActive = !state.clozeActive;
+          updateClozeView();
+        });
+        $("clozeCheckBtn").addEventListener("click", checkClozeAnswers);
+        $("clozeRevealBtn").addEventListener("click", revealClozeAnswers);
+        $("clozeRegenBtn").addEventListener("click", buildClozeData);
+
+        $("saveArchiveManualBtn").addEventListener("click", () => saveLessonToArchive(false));
+
+        for (const tab of document.querySelectorAll("[data-side-tab]")) {
+          tab.addEventListener("click", () => {
+            for (const t of document.querySelectorAll("[data-side-tab]")) t.classList.remove("active");
+            tab.classList.add("active");
+            const target = tab.getAttribute("data-side-tab");
+            $("tab-grammar").classList.toggle("hidden", target !== "grammar");
+            $("tab-conjugator").classList.toggle("hidden", target !== "conjugator");
+          });
+        }
+
+        for (const tab of document.querySelectorAll("[data-tense]")) {
+          tab.addEventListener("click", () => {
+            for (const t of document.querySelectorAll("[data-tense]")) t.classList.remove("active");
+            tab.classList.add("active");
+            state.activeTense = tab.getAttribute("data-tense");
+            renderConjugator();
+          });
+        }
+
+        $("speakVerbInfBtn").addEventListener("click", () => {
+          const { code } = parseLangEntry(state.lesson.langEntry);
+          speakText($("conjInfinitive").textContent, code);
+        });
+        $("conjugateCustomBtn").addEventListener("click", conjugateCustomVerb);
+
+        /* Polnisch Drill */
+        $("checkCaseDrillBtn").addEventListener("click", () => {
+          const d = POLISH_CASE_DRILLS.at(state.polishDrillIdx % POLISH_CASE_DRILLS.length);
+          const val = $("caseDrillInput").value.trim().toLowerCase();
+          if (val === d.answer.toLowerCase()) {
+            $("caseDrillFeedback").textContent = `Richtig! ${d.explanation}`;
+            $("caseDrillFeedback").style.color = "var(--success)";
+          } else {
+            $("caseDrillFeedback").textContent = `Korrekt wäre "${d.answer}". ${d.explanation}`;
+            $("caseDrillFeedback").style.color = "var(--danger)";
+          }
+        });
+        $("nextCaseDrillBtn").addEventListener("click", () => {
+          state.polishDrillIdx += 1;
+          renderPolishCaseDrill();
+        });
+        $("speakCaseDrillBtn").addEventListener("click", () => {
+          const d = POLISH_CASE_DRILLS.at(state.polishDrillIdx % POLISH_CASE_DRILLS.length);
+          const full = d.prompt.replace(/\.\.\.\s*\([^)]+\)/, d.answer);
+          speakText(full, "pl-PL");
+        });
+
+        /* Merkliste & Karteikarten */
+        $("addVocabBtn").addEventListener("click", () => {
+          addVocabItem(
+            $("newVocabTarget").value,
+            $("newVocabDe").value,
+            $("langSelect").value,
+            $("newVocabNote").value
+          );
+          $("newVocabTarget").value = "";
+          $("newVocabDe").value = "";
+          $("newVocabNote").value = "";
+        });
+
+        $("vocabFilterLang").addEventListener("change", () => {
+          state.fcIndex = 0;
+          renderVocab();
+          renderFlashcard();
+        });
+        $("vocabSearchInput").addEventListener("input", () => {
+          state.fcIndex = 0;
+          renderVocab();
+          renderFlashcard();
+        });
+
+        const flipCard = () => {
+          state.fcFlipped = !state.fcFlipped;
+          renderFlashcard();
+        };
+        $("flashcardStage").addEventListener("click", flipCard);
+        $("fcFlipBtn").addEventListener("click", flipCard);
+        $("fcPrevBtn").addEventListener("click", () => {
+          state.fcIndex -= 1;
+          state.fcFlipped = false;
+          renderFlashcard();
+        });
+        $("fcNextBtn").addEventListener("click", () => {
+          state.fcIndex += 1;
+          state.fcFlipped = false;
+          renderFlashcard();
+        });
+        $("fcSpeakBtn").addEventListener("click", () => {
+          const list = getFilteredVocab();
+          const card = list.at(state.fcIndex);
+          if (card) {
+            const { code } = parseLangEntry(card.langEntry);
+            speakText(card.target, code);
+          }
+        });
+        $("fcKnowBtn").addEventListener("click", () => {
+          const list = getFilteredVocab();
+          const card = list.at(state.fcIndex);
+          if (card) {
+            card.mastery = (card.mastery || 0) + 1;
+            saveToStorage(STORAGE_KEYS.vocab, state.vocab);
+            state.fcIndex += 1;
+            state.fcFlipped = false;
+            renderFlashcard();
+          }
+        });
+
+        $("ankiExportBtn").addEventListener("click", exportAnkiTabCsv);
+        $("ankiImportTextBtn").addEventListener("click", () => {
+          importAnkiText($("ankiPasteInput").value);
+          $("ankiPasteInput").value = "";
+        });
+        $("ankiFileInput").addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const text = await file.text();
+          importAnkiText(text);
+          e.target.value = "";
+        });
+
+        /* Zahlen-, Zeit- & Preis-Trainer */
+        for (const tab of document.querySelectorAll("[data-num-mode]")) {
+          tab.addEventListener("click", () => {
+            for (const t of document.querySelectorAll("[data-num-mode]")) t.classList.remove("active");
+            tab.classList.add("active");
+            state.numMode = tab.getAttribute("data-num-mode");
+            $("numInputWrap").classList.toggle("hidden", state.numMode !== "number");
+            $("timeInputWrap").classList.toggle("hidden", state.numMode !== "time");
+            $("dateInputWrap").classList.toggle("hidden", state.numMode !== "date");
+            $("priceInputWrap").classList.toggle("hidden", state.numMode !== "price");
+            computeNumberTrainer(false);
+          });
+        }
+
+        $("numComputeBtn").addEventListener("click", () => computeNumberTrainer(true));
+        $("numRandomBtn").addEventListener("click", randomizeNumberTrainer);
+        $("numSpeakBtn").addEventListener("click", () => {
+          const { code } = getCurrentLang();
+          speakText(state.numCurrent.target, code);
+        });
+        $("numSaveVocabBtn").addEventListener("click", () => {
+          addVocabItem(
+            state.numCurrent.target,
+            state.numCurrent.de,
+            $("langSelect").value,
+            state.numCurrent.extra || "Zahlen-Trainer"
+          );
+        });
+
+        $("numListenTestBtn").addEventListener("click", () => {
+          state.listenTestActive = true;
+          randomizeNumberTrainer();
+          $("numResultDe").textContent = "Hör-Test läuft...";
+          $("numResultTarget").textContent = "???";
+          $("numResultExtra").textContent = "Gehörtes unten eingeben";
+          $("numListenAnswer").value = "";
+          $("numListenFeedback").textContent = "";
+          $("numListenBox").classList.remove("hidden");
+        });
+        $("numListenReplayBtn").addEventListener("click", () => {
+          const { code } = getCurrentLang();
+          speakText(state.numCurrent.target, code);
+        });
+        $("numListenCheckBtn").addEventListener("click", () => {
+          const ans = $("numListenAnswer").value.trim().toLowerCase().replace(/\s+/g, "");
+          const key = state.numCurrent.answerKey.toLowerCase().replace(/\s+/g, "");
+          if (ans === key) {
+            $("numListenFeedback").textContent = `Richtig! (${state.numCurrent.de} = ${state.numCurrent.target})`;
+            $("numListenFeedback").style.color = "var(--success)";
+          } else {
+            $("numListenFeedback").textContent = `Erwartet: ${state.numCurrent.answerKey} (${state.numCurrent.target})`;
+            $("numListenFeedback").style.color = "var(--danger)";
+          }
+        });
+        $("numListenCloseBtn").addEventListener("click", () => {
+          state.listenTestActive = false;
+          $("numListenBox").classList.add("hidden");
+          computeNumberTrainer(false);
+        });
+
+        /* Archiv */
+        $("archiveFilterLang").addEventListener("change", renderArchive);
+        $("clearArchiveAskBtn").addEventListener("click", () => {
+          $("archiveClearConfirm").classList.remove("hidden");
+        });
+        $("clearArchiveCancelBtn").addEventListener("click", () => {
+          $("archiveClearConfirm").classList.add("hidden");
+        });
+        $("clearArchiveConfirmBtn").addEventListener("click", () => {
+          state.archive = [];
+          saveToStorage(STORAGE_KEYS.archive, []);
+          $("archiveClearConfirm").classList.add("hidden");
+          renderArchive();
+          showToast("Lektions-Archiv vollständig geleert.");
+        });
+      }
+
+      /* === APP-START === */
+      function init() {
+        const savedTheme = loadFromStorage(STORAGE_KEYS.theme, "light");
+        applyTheme(savedTheme);
+        initSelectors();
+        loadSettings();
+        loadCosts();
+        loadVocab();
+        loadArchive();
+        renderPolishLegend();
+        renderPolishCaseDrill();
+        renderLesson();
+        computeNumberTrainer(false);
+        bindEvents();
+
+        if ("speechSynthesis" in window) {
+          populateVoices();
+          window.speechSynthesis.addEventListener("voiceschanged", populateVoices);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
